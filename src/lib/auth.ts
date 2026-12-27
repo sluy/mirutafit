@@ -1,95 +1,82 @@
-import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
-import { admin } from "better-auth/plugins";
-import { nextCookies } from "better-auth/next-js";
-import { APIError } from "better-auth/api";
-import { prisma } from "./prisma";
-import { getRegistrationEnabled, getOauthSettings } from "./settings";
-import { detectRequestLocale } from "./locale";
+import { cookies, headers } from "next/headers";
+import { SignJWT, jwtVerify } from "jose";
+import crypto from "node:crypto";
+import {
+  registerDeviceSession,
+  removeDeviceSession,
+  UserRecord,
+  validateDeviceSession,
+} from "./store";
 
-// Provider credentials are read once at startup (better-auth builds the config
-// statically). Changing them in the admin requires a server restart. The DB
-// read is wrapped so a missing DB at boot never breaks auth.
-const oauth = await getOauthSettings();
-const socialProviders =
-  oauth.googleClientId && oauth.googleClientSecret
-    ? { google: { clientId: oauth.googleClientId, clientSecret: oauth.googleClientSecret } }
-    : {};
+export const SESSION_COOKIE_NAME = "mrf_session";
+const SESSION_MAX_AGE_SECONDS = 180 * 24 * 60 * 60; // 180 días
 
-// Emails that must always be admins (e.g. the project owner).
-const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? "")
-  .split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
-
-function isForcedAdmin(email: string) {
-  return ADMIN_EMAILS.includes(email.trim().toLowerCase());
+function getSecretKey(): Uint8Array {
+  const raw =
+    process.env.AUTH_SECRET ||
+    process.env.BETTER_AUTH_SECRET ||
+    "mirutafit-editorial-default-secret-change-in-production-2026";
+  return new TextEncoder().encode(raw);
 }
 
-export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL,
-  secret: process.env.BETTER_AUTH_SECRET,
+export async function createSessionForUser(user: UserRecord): Promise<string> {
+  const sessionNonce = crypto.randomBytes(24).toString("hex");
+  const jwt = await new SignJWT({
+    sub: user.id,
+    email: user.email,
+    role: user.role,
+    nonce: sessionNonce,
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("180d")
+    .sign(getSecretKey());
 
-  database: prismaAdapter(prisma, {
-    provider: "postgresql",
-  }),
+  const hdrs = await headers();
+  const ua = hdrs.get("user-agent") || "Dispositivo Web";
+  await registerDeviceSession(user.id, sessionNonce, ua);
 
-  emailAndPassword: {
-    enabled: true,
-    minPasswordLength: 8,
-  },
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE_NAME, jwt, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  });
 
-  // Social login (admin-configurable). Currently Google; Facebook can be added
-  // the same way. Configured from the DB at startup (see above).
-  socialProviders,
+  return jwt;
+}
 
-  // Optional profile data. These map to the columns in prisma/schema.prisma.
-  user: {
-    additionalFields: {
-      firstName: { type: "string", required: false, input: true },
-      lastName: { type: "string", required: false, input: true },
-      country: { type: "string", required: false, input: true },
-      phone: { type: "string", required: false, input: true },
-      // Set automatically at signup (not user-supplied).
-      language: { type: "string", required: false, input: false },
-    },
-  },
+export async function getCurrentUser(): Promise<UserRecord | null> {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (!token) return null;
 
-  // Force certain accounts to be admins the moment they sign up.
-  databaseHooks: {
-    user: {
-      create: {
-        before: async (user) => {
-          const forced = isForcedAdmin(user.email);
-          // Owners can always register; everyone else only if registration
-          // is enabled in the admin settings.
-          if (!forced && !(await getRegistrationEnabled())) {
-            throw new APIError("FORBIDDEN", {
-              code: "REGISTRATION_DISABLED",
-              message: "Registration is currently disabled",
-            });
-          }
-          // Stamp the account with the locale active at signup time.
-          const language = await detectRequestLocale();
-          const data = { ...user, language };
-          if (forced) return { data: { ...data, role: "admin" } };
-          return { data };
-        },
-      },
-    },
-  },
+    const { payload } = await jwtVerify(token, getSecretKey());
+    const nonce = typeof payload.nonce === "string" ? payload.nonce : null;
+    if (!nonce) return null;
 
-  plugins: [
-    // Roles + ban/unban + user management used by the admin dashboard.
-    // `role` is stored as a comma-separated string, so a user can hold
-    // several roles (e.g. "user,admin").
-    admin({
-      defaultRole: "user",
-      adminRoles: ["admin"],
-    }),
-    // Must stay last: lets server actions/route handlers set auth cookies.
-    nextCookies(),
-  ],
-});
+    return await validateDeviceSession(nonce);
+  } catch {
+    return null;
+  }
+}
 
-export type Session = typeof auth.$Infer.Session;
+export async function destroyCurrentSession(): Promise<void> {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (token) {
+      const { payload } = await jwtVerify(token, getSecretKey());
+      if (typeof payload.nonce === "string") {
+        await removeDeviceSession(payload.nonce);
+      }
+    }
+    cookieStore.delete(SESSION_COOKIE_NAME);
+  } catch {
+    const cookieStore = await cookies();
+    cookieStore.delete(SESSION_COOKIE_NAME);
+  }
+}

@@ -1,82 +1,44 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { Inter, Poppins } from "next/font/google";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import Toaster from "@/components/Toaster";
-import TopLoader from "@/components/TopLoader";
-import MaintenanceScreen from "@/components/MaintenanceScreen";
-import { getMaintenanceSettings } from "@/lib/settings";
-import { getSessionUser, isAdmin } from "@/lib/auth-guard";
+import { Fraunces, Lora, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-// Paths that stay reachable during maintenance (surveys + auth/admin/api).
-const MAINTENANCE_EXEMPT = ["/encuestas", "/admin", "/login", "/register", "/forgot-password", "/api", "/media"];
-
-async function maintenanceScreen(): Promise<React.ReactNode | null> {
-  const m = await getMaintenanceSettings();
-  if (!m.enabled) return null;
-  const path = (await headers()).get("x-pathname") ?? "";
-  if (MAINTENANCE_EXEMPT.some((p) => path.startsWith(p))) return null;
-  if (isAdmin(await getSessionUser())) return null;
-  return <MaintenanceScreen title={m.title} message={m.message} />;
-}
-
-const inter = Inter({
-  variable: "--font-sans",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
 
-const poppins = Poppins({
-  variable: "--font-display",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("site");
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin"],
+  display: "swap",
+});
 
-  const title = t("title");
-  const description = t("description");
-  const keywords = t("keywords")
-    .split(",")
-    .map((k) => k.trim())
-    .filter(Boolean);
+export const metadata: Metadata = {
+  title: "MiRutaFit · +40 kg menos a mi propio ritmo | Libro DEJAR DE ESPERAR",
+  description:
+    "Mentalidad real, perspectivas honestas y herramientas gratuitas detrás de un cambio físico de más de 40 kg sin carreras ni dietas mágicas. Conoce el libro DEJAR DE ESPERAR.",
+};
 
-  return {
-    title,
-    description,
-    keywords,
-    openGraph: {
-      title: t("ogTitle"),
-      description: t("ogDescription"),
-      type: "website",
-    },
-  };
-}
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getLocale();
-  const messages = await getMessages();
-  const maintenance = await maintenanceScreen();
-
   return (
     <html
-      lang={locale}
-      className={`${inter.variable} ${poppins.variable} h-full antialiased scroll-smooth`}
+      lang="es"
+      data-scroll-behavior="smooth"
+      className={`${jakarta.variable} ${fraunces.variable} ${lora.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-ink">
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          <TopLoader />
-          {maintenance ?? children}
-          <Toaster />
-        </NextIntlClientProvider>
+      <body className="min-h-dvh flex flex-col selection:bg-terracotta/20 selection:text-ink">
+        {children}
       </body>
     </html>
   );

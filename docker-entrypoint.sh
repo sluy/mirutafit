@@ -1,12 +1,10 @@
 #!/bin/sh
 set -e
 
-# Apply any pending database migrations before the app boots.
-# Safe to run on every deploy: `migrate deploy` only applies new migrations.
-echo "→ Applying database migrations..."
-# Invoke the real CLI entry (not the .bin symlink) so Prisma's sibling
-# *.wasm files resolve correctly.
-node node_modules/prisma/build/index.js migrate deploy
+if [ -n "$DATABASE_URL" ]; then
+  echo "Sincronizando esquema Prisma con PostgreSQL..."
+  node ./node_modules/prisma/build/index.js db push --skip-generate || echo "Aviso: No se pudo ejecutar prisma db push al iniciar."
+fi
 
-echo "→ Starting Next.js server..."
+echo "Iniciando servidor MiRutaFit en puerto ${PORT:-3000}..."
 exec node server.js

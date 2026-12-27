@@ -1,53 +1,58 @@
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Sponsors from "@/components/Sponsors";
-import Posts from "@/components/Posts";
-import Community from "@/components/Community";
-import Support from "@/components/Support";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
-import PageRenderer from "@/components/PageRenderer";
-import ViewCounter from "@/components/ViewCounter";
-import { getOrCreatePage, pageLayout, getLayoutWidgets } from "@/lib/pages";
-import { getSocialLinks } from "@/lib/settings";
-import { WIDGET_META } from "@/widgets/meta";
-import type { NavbarConfig, FooterConfig } from "@/widgets/types";
+import { connection } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getEffectiveBcvRate } from "@/lib/bcv";
+import {
+  getBookChapters,
+  getLatestReadingProgress,
+  getSiteConfig,
+} from "@/lib/store";
+import { DEFAULT_CHAPTERS } from "@/lib/default-data";
+import { LandingShell } from "@/components/LandingShell";
+import { MaintenanceTeaser } from "@/components/MaintenanceTeaser";
 
-export default async function Home() {
-  const page = await getOrCreatePage("home", "Home");
-  const layout = pageLayout(page);
+export default async function HomePage(props: PageProps<"/">) {
+  await connection();
+  const query = await props.searchParams;
 
-  // Composed from the admin layout builder: everything (navbar, social bar,
-  // footer, ...) comes from the placed widgets.
-  if (layout.rows.length > 0) {
-    const widgets = await getLayoutWidgets(layout);
-    return (
-      <main className="flex-1">
-        <ViewCounter viewKey="page:home" />
-        <PageRenderer layout={layout} widgets={widgets} />
-      </main>
-    );
+  const [config, chapters, currentUser] = await Promise.all([
+    getSiteConfig(),
+    getBookChapters(),
+    getCurrentUser(),
+  ]);
+
+  const isAdmin = currentUser?.role === "ADMIN";
+  const forcePreview = query?.preview_maintenance === "1";
+
+  if (config.maintenanceMode && (!isAdmin || forcePreview)) {
+    return <MaintenanceTeaser config={config} isAdminPreview={isAdmin} />;
   }
 
-  // Default home until a layout is composed (gradual migration).
-  const social = await getSocialLinks();
+  const { rate: effectiveBcvRate } = await getEffectiveBcvRate(
+    config.bcvRateVes,
+    config.autoFetchBcv
+  );
+
+  const firstFreeChapter =
+    chapters.find((c) => c.isFreePreview) || chapters[0] || DEFAULT_CHAPTERS[0];
+
+  const latestProgress = currentUser
+    ? await getLatestReadingProgress(currentUser.id)
+    : null;
+
+  const googleEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+  );
+
   return (
-    <>
-      <ViewCounter viewKey="page:home" />
-      <div className="fixed inset-x-0 top-0 z-50">
-        <Navbar config={WIDGET_META.navbar.defaultConfig as NavbarConfig} />
-      </div>
-      <main className="flex-1">
-        <Hero />
-        <About />
-        <Sponsors />
-        <Posts />
-        <Community />
-        <Support />
-        <Contact />
-      </main>
-      <Footer config={WIDGET_META.footer.defaultConfig as FooterConfig} social={social} />
-    </>
+    <LandingShell
+      config={config}
+      effectiveBcvRate={effectiveBcvRate}
+      firstFreeChapter={firstFreeChapter}
+      totalChaptersCount={chapters.length}
+      currentUser={currentUser}
+      latestProgress={latestProgress}
+      googleEnabled={googleEnabled}
+      paypalClientId={process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID}
+    />
   );
 }

@@ -24,18 +24,6 @@
 .DS_Store
 *.pem
 
-# OS files
-Thumbs.db
-ehthumbs.db
-desktop.ini
-
-# editor / tooling
-.idea/
-*.swp
-
-# Claude Code (keep shared launch.json; ignore personal settings)
-.claude/settings.local.json
-
 # debug
 npm-debug.log*
 yarn-debug.log*
@@ -44,10 +32,6 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-!.env.example
-
-# local logs
-dev-server.log
 
 # vercel
 .vercel
@@ -56,7 +40,8 @@ dev-server.log
 *.tsbuildinfo
 next-env.d.ts
 
-/src/generated/prisma
+# Local dev fallback store (when DATABASE_URL is unset)
+.local-store.json
 
-# media storage (persistent volumes in prod)
-
+# Raw Word manuscripts
+*.docx
