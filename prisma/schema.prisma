@@ -126,6 +126,12 @@ model Order {
 model SiteConfig {
   id                  String   @id @default("main")
   maintenanceMode     Boolean  @default(true)
+  brandTagline        String   @default("Volver a vivir, a tu ritmo")
+  allowPdfDownload    Boolean  @default(false)
+  enablePagoMovil     Boolean  @default(true)
+  enableTransferencia Boolean  @default(true)
+  enableBinance       Boolean  @default(true)
+  enablePaypal        Boolean  @default(false)
   bookTitle           String   @default("DEJAR DE ESPERAR")
   bookSubtitle        String   @default("Empieza con lo que tienes: lo que cambió en mi mente para perder +40 kg a mi ritmo y las 8 reglas que lo sostienen")
   bookPriceUsd        Float    @default(7.99)

@@ -23,21 +23,45 @@ export default async function HomePage(props: PageProps<"/">) {
   const isAdmin = currentUser?.role === "ADMIN";
   const forcePreview = query?.preview_maintenance === "1";
 
-  if (config.maintenanceMode && (!isAdmin || forcePreview)) {
-    return <MaintenanceTeaser config={config} isAdminPreview={isAdmin} />;
-  }
-
   const { rate: effectiveBcvRate } = await getEffectiveBcvRate(
     config.bcvRateVes,
     config.autoFetchBcv
   );
 
+  if (config.maintenanceMode && (!isAdmin || forcePreview)) {
+    return (
+      <MaintenanceTeaser
+        config={config}
+        effectiveBcvRate={effectiveBcvRate}
+        paypalClientId={process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID}
+        isAdminPreview={isAdmin}
+      />
+    );
+  }
+
   const firstFreeChapter =
     chapters.find((c) => c.isFreePreview) || chapters[0] || DEFAULT_CHAPTERS[0];
 
-  const latestProgress = currentUser
+  const rawProgress = currentUser
     ? await getLatestReadingProgress(currentUser.id)
     : null;
+
+  let latestProgress = rawProgress;
+  if (
+    rawProgress &&
+    !chapters.some((c) => c.slug === rawProgress.chapterSlug)
+  ) {
+    const numMatch = rawProgress.chapterSlug.match(/^(?:capitulo-)?0*(\d+)-/i);
+    const matched = numMatch
+      ? chapters.find((c) => c.number === Number(numMatch[1]))
+      : null;
+    latestProgress = matched
+      ? {
+          chapterSlug: matched.slug,
+          progressPercent: rawProgress.progressPercent,
+        }
+      : null;
+  }
 
   const googleEnabled = isGoogleOAuthConfigured();
 
@@ -46,7 +70,6 @@ export default async function HomePage(props: PageProps<"/">) {
       config={config}
       effectiveBcvRate={effectiveBcvRate}
       firstFreeChapter={firstFreeChapter}
-      totalChaptersCount={chapters.length}
       currentUser={currentUser}
       latestProgress={latestProgress}
       googleEnabled={googleEnabled}

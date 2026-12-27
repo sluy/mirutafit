@@ -34,7 +34,47 @@ export function CheckoutModal({
   paypalClientId?: string;
 }) {
   const router = useRouter();
-  const [method, setMethod] = useState<PaymentMethodType>("PAGO_MOVIL");
+
+  const availableMethods = [
+    config.enablePagoMovil && {
+      id: "PAGO_MOVIL" as const,
+      label: "Pago Móvil",
+      sub: "Venezuela (Bs)",
+      icon: Smartphone,
+    },
+    config.enableTransferencia && {
+      id: "TRANSFERENCIA_BS" as const,
+      label: "Transferencia",
+      sub: "Venezuela (Bs)",
+      icon: Landmark,
+    },
+    config.enableBinance && {
+      id: "BINANCE" as const,
+      label: "Binance",
+      sub: "USDT / Pay",
+      icon: Wallet,
+    },
+    config.enablePaypal &&
+      Boolean(paypalClientId) && {
+        id: "PAYPAL" as const,
+        label: "PayPal",
+        sub: "Automático",
+        icon: CreditCard,
+      },
+  ].filter(Boolean) as {
+    id: PaymentMethodType;
+    label: string;
+    sub: string;
+    icon: typeof Smartphone;
+  }[];
+
+  const defaultMethod: PaymentMethodType =
+    availableMethods[0]?.id || "PAGO_MOVIL";
+  const [selectedMethod, setMethod] =
+    useState<PaymentMethodType>(defaultMethod);
+  const method = availableMethods.some((m) => m.id === selectedMethod)
+    ? selectedMethod
+    : defaultMethod;
   const [buyerName, setBuyerName] = useState(currentUser?.name || "");
   const [buyerEmail, setBuyerEmail] = useState(currentUser?.email || "");
   const [buyerWhatsapp, setBuyerWhatsapp] = useState(currentUser?.whatsapp || "");
@@ -211,7 +251,7 @@ export function CheckoutModal({
                 Acabo de recibir una alerta directa en mi teléfono con tu
                 comprobante. Apenas lo confirme, te llegará un correo automático a{" "}
                 <strong className="text-ink">{submittedOrder.email}</strong> con
-                el botón para abrir el libro completo y descargar tu PDF personal.
+                el botón para abrir el libro completo en el lector.
               </>
             )}
           </p>
@@ -241,7 +281,7 @@ export function CheckoutModal({
       onClose={onClose}
       titleId="checkout-dialog-title"
       title={`Obtener "${config.bookTitle}"`}
-      subtitle="Acceso permanente en el lector web + descarga en PDF personalizado. Sin contraseñas que recordar."
+      subtitle="Acceso permanente en el lector digital desde tu teléfono o computadora. Sin contraseñas que recordar."
       maxWidthClass="max-w-2xl"
     >
       <form onSubmit={handleManualSubmit} className="space-y-6">
@@ -259,13 +299,18 @@ export function CheckoutModal({
                 Lanzamiento
               </span>
             </div>
-            <p className="text-xs text-ink-secondary mt-0.5">
-              En Bolívares hoy:{" "}
-              <strong className="text-ink">
-                Bs. {totalVes.toLocaleString("es-VE", { minimumFractionDigits: 2 })}
-              </strong>{" "}
-              (Tasa BCV: Bs. {effectiveBcvRate.toFixed(2)})
-            </p>
+            {(method === "PAGO_MOVIL" || method === "TRANSFERENCIA_BS") && (
+              <p className="text-xs text-ink-secondary mt-0.5">
+                Monto en Bolívares:{" "}
+                <strong className="text-ink">
+                  Bs.{" "}
+                  {totalVes.toLocaleString("es-VE", {
+                    minimumFractionDigits: 2,
+                  })}
+                </strong>{" "}
+                (Tasa BCV: Bs. {effectiveBcvRate.toFixed(2)})
+              </p>
+            )}
           </div>
 
           <label
@@ -353,33 +398,16 @@ export function CheckoutModal({
             2. Elige cómo prefieres pagar
           </legend>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {[
-              {
-                id: "PAGO_MOVIL" as const,
-                label: "Pago Móvil",
-                sub: "Bs. a BCV",
-                icon: Smartphone,
-              },
-              {
-                id: "TRANSFERENCIA_BS" as const,
-                label: "Transferencia",
-                sub: "Banca Nacional",
-                icon: Landmark,
-              },
-              {
-                id: "BINANCE" as const,
-                label: "Binance",
-                sub: "USDT / Pay",
-                icon: Wallet,
-              },
-              {
-                id: "PAYPAL" as const,
-                label: "PayPal",
-                sub: "Automático",
-                icon: CreditCard,
-              },
-            ].map((item) => {
+          <div
+            className={`grid grid-cols-2 ${
+              availableMethods.length >= 4
+                ? "sm:grid-cols-4"
+                : availableMethods.length === 3
+                ? "sm:grid-cols-3"
+                : "sm:grid-cols-2"
+            } gap-2.5`}
+          >
+            {availableMethods.map((item) => {
               const Icon = item.icon;
               const active = method === item.id;
               return (
@@ -618,7 +646,7 @@ export function CheckoutModal({
         <p className="flex items-center justify-center gap-2 text-xs text-ink-muted text-center">
           <ShieldCheck className="w-4 h-4 text-olive shrink-0" aria-hidden="true" />
           <span>
-            Acceso vinculado a tu correo · Lectura web interactiva + descarga PDF con sello personal.
+            Acceso personal vinculado a tu correo · Lectura digital protegida en mirutafit.com.
           </span>
         </p>
       </form>

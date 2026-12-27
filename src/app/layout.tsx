@@ -21,9 +21,9 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "MiRutaFit · +40 kg menos a mi propio ritmo | Libro DEJAR DE ESPERAR",
+  title: "MiRutaFit · Volver a vivir, a tu ritmo | Libro DEJAR DE ESPERAR",
   description:
-    "Mentalidad real, perspectivas honestas y herramientas gratuitas detrás de un cambio físico de más de 40 kg sin carreras ni dietas mágicas. Conoce el libro DEJAR DE ESPERAR.",
+    "Mentalidad real, perspectivas honestas y herramientas detrás de un cambio sostenible sin carreras ni fórmulas mágicas. Conoce el libro DEJAR DE ESPERAR.",
 };
 
 export default function RootLayout({

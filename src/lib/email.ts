@@ -97,7 +97,7 @@ export async function sendBookApprovedEmail(params: {
         <p style="font-family: sans-serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #4A6347; margin: 0 0 12px; font-weight: 700;">Orden confirmada · ${params.orderCode}</p>
         <h1 style="font-size: 26px; margin: 0 0 14px; line-height: 1.25;">Gracias de corazón, ${params.buyerName}.</h1>
         <p style="font-family: sans-serif; font-size: 15px; line-height: 1.65; color: #4A453E; margin: 0 0 22px;">
-          Tu ejemplar digital de <strong>DEJAR DE ESPERAR</strong> ya está desbloqueado y asociado a tu correo <strong>${params.to}</strong>. Puedes leerlo capítulo por capítulo en nuestro lector interactivo o descargar tu copia personal en PDF desde adentro.
+          Tu ejemplar digital de <strong>DEJAR DE ESPERAR</strong> ya está desbloqueado y asociado a tu correo <strong>${params.to}</strong>. Puedes leerlo capítulo por capítulo cuando quieras en nuestro lector interactivo desde tu teléfono o computadora.
         </p>
         <div style="text-align: center; margin: 28px 0;">
           <a href="${magicUrl}" style="display: inline-block; background: #1F1D1A; color: #FAF6F0; font-family: sans-serif; font-weight: 600; font-size: 16px; text-decoration: none; padding: 15px 30px; border-radius: 999px;">

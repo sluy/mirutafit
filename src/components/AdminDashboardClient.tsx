@@ -12,6 +12,7 @@ import {
   Handshake,
   ImagePlus,
   KeyRound,
+  LogOut,
   Plus,
   Save,
   Settings,
@@ -195,6 +196,7 @@ export function AdminDashboardClient({
   // Config state
   const [cfg, setCfg] = useState(initialConfig);
   const [configSaved, setConfigSaved] = useState(false);
+  const [tgNotice, setTgNotice] = useState<string | null>(null);
 
   const pendingCount = orders.filter((o) => o.status === "PENDING").length;
   const approvedRevenue = orders
@@ -379,7 +381,7 @@ export function AdminDashboardClient({
             </h1>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-xs">
             <Link
               href="/leer"
               className="rounded-full border border-warm-border px-3.5 py-1.5 font-semibold hover:bg-sand/60"
@@ -388,10 +390,22 @@ export function AdminDashboardClient({
             </Link>
             <a
               href="/api/book/pdf"
-              className="rounded-full bg-olive text-white px-3.5 py-1.5 font-semibold"
+              className="hidden sm:inline-block rounded-full bg-olive text-white px-3.5 py-1.5 font-semibold"
             >
               Probar PDF
             </a>
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch("/api/auth/logout", { method: "POST" });
+                router.push("/");
+                router.refresh();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-warm-border bg-paper hover:bg-sand px-3.5 py-1.5 font-semibold text-ink-secondary hover:text-ink transition cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Salir</span>
+            </button>
           </div>
         </div>
       </header>
@@ -506,27 +520,71 @@ export function AdminDashboardClient({
         </div>
 
         {/* Estado de Integraciones */}
-        <div className="rounded-2xl bg-sand/60 border border-warm-border px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-          <span className="font-bold text-ink">Estado en este servidor:</span>
-          {[
-            { label: "PostgreSQL", ok: integrationsStatus.postgres, fallback: "Modo Local JSON" },
-            { label: "Resend (@mirutafit.com)", ok: integrationsStatus.resend, fallback: "Pendiente en .env" },
-            { label: "Google Login", ok: integrationsStatus.google, fallback: "Pendiente en .env" },
-            { label: "PayPal API", ok: integrationsStatus.paypal, fallback: "Pendiente en .env" },
-            { label: "Bot Telegram", ok: integrationsStatus.telegram, fallback: "Pendiente en .env" },
-          ].map((item) => (
-            <span key={item.label} className="inline-flex items-center gap-1.5">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  item.ok ? "bg-olive" : "bg-amber-600"
-                }`}
-              />
-              <span>
-                <strong>{item.label}:</strong>{" "}
-                {item.ok ? "Conectado" : item.fallback}
-              </span>
-            </span>
-          ))}
+        <div className="rounded-2xl bg-sand/60 border border-warm-border px-4 py-3 space-y-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <span className="font-bold text-ink">Estado en este servidor:</span>
+              {[
+                { label: "PostgreSQL", ok: integrationsStatus.postgres, fallback: "Modo Local JSON" },
+                { label: "Resend (@mirutafit.com)", ok: integrationsStatus.resend, fallback: "Pendiente en .env" },
+                { label: "Google Login", ok: integrationsStatus.google, fallback: "Pendiente en .env" },
+                { label: "PayPal API", ok: integrationsStatus.paypal, fallback: "Pendiente en .env" },
+                { label: "Bot Telegram", ok: integrationsStatus.telegram, fallback: "Pendiente en .env" },
+              ].map((item) => (
+                <span key={item.label} className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      item.ok ? "bg-olive" : "bg-amber-600"
+                    }`}
+                  />
+                  <span>
+                    <strong>{item.label}:</strong>{" "}
+                    {item.ok ? "Conectado" : item.fallback}
+                  </span>
+                </span>
+              ))}
+            </div>
+
+            {integrationsStatus.telegram && (
+              <button
+                type="button"
+                disabled={busyId === "tg-test"}
+                onClick={async () => {
+                  setBusyId("tg-test");
+                  setTgNotice(null);
+                  try {
+                    const res = await fetch("/api/admin/telegram-setup", {
+                      method: "POST",
+                    });
+                    const data = (await res.json()) as {
+                      ok?: boolean;
+                      webhookRegistered?: boolean;
+                      error?: string;
+                    };
+                    if (!res.ok) {
+                      setTgNotice(`❌ ${data.error || "Error con Telegram"}`);
+                    } else {
+                      setTgNotice(
+                        data.webhookRegistered
+                          ? "✅ ¡Mensaje enviado a tu Telegram y botones de aprobación en 1 toque activados!"
+                          : "✅ ¡Mensaje de prueba enviado a tu Telegram!"
+                      );
+                    }
+                  } finally {
+                    setBusyId(null);
+                  }
+                }}
+                className="rounded-full bg-ink text-paper px-3.5 py-1.5 font-semibold cursor-pointer hover:opacity-90 transition disabled:opacity-50"
+              >
+                {busyId === "tg-test"
+                  ? "Probando..."
+                  : "📲 Activar y probar Telegram"}
+              </button>
+            )}
+          </div>
+          {tgNotice && (
+            <p className="font-semibold text-ink pt-1">{tgNotice}</p>
+          )}
         </div>
 
         {/* Tabs */}
@@ -1013,8 +1071,91 @@ export function AdminDashboardClient({
             className="rounded-3xl bg-card border border-warm-border p-6 sm:p-8 space-y-6"
           >
             <h2 className="font-serif text-xl font-bold">
-              Libro, Precios, Tasa BCV y Cuentas Receptoras
+              Marca, Libro, Métodos Habilitados y Cuentas Receptoras
             </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="cfg-tagline" className="text-xs font-semibold">
+                  Frase corta debajo del logo MiRutaFit (Header)
+                </label>
+                <input
+                  id="cfg-tagline"
+                  type="text"
+                  value={cfg.brandTagline}
+                  onChange={(e) =>
+                    setCfg({ ...cfg, brandTagline: e.target.value })
+                  }
+                  className="rounded-xl border border-warm-border bg-paper px-3.5 py-2.5"
+                />
+              </div>
+
+              <div className="flex flex-col justify-end pb-1">
+                <label className="inline-flex items-center gap-2.5 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cfg.allowPdfDownload}
+                    onChange={(e) =>
+                      setCfg({ ...cfg, allowPdfDownload: e.target.checked })
+                    }
+                  />
+                  <span>
+                    Permitir descarga de PDF a compradores{" "}
+                    <span className="text-xs text-ink-muted">
+                      (desmarcado = lectura protegida solo en la web)
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-sand/60 border border-warm-border p-4 space-y-2.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-ink">
+                Métodos de pago visibles para el público (los desmarcados se ocultan en toda la web y en el checkout):
+              </p>
+              <div className="flex flex-wrap gap-5 text-sm">
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cfg.enablePagoMovil}
+                    onChange={(e) =>
+                      setCfg({ ...cfg, enablePagoMovil: e.target.checked })
+                    }
+                  />
+                  <span>🇻🇪 Pago Móvil</span>
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cfg.enableTransferencia}
+                    onChange={(e) =>
+                      setCfg({ ...cfg, enableTransferencia: e.target.checked })
+                    }
+                  />
+                  <span>🏦 Transferencia Bancaria</span>
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cfg.enableBinance}
+                    onChange={(e) =>
+                      setCfg({ ...cfg, enableBinance: e.target.checked })
+                    }
+                  />
+                  <span>🟡 Binance</span>
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cfg.enablePaypal}
+                    onChange={(e) =>
+                      setCfg({ ...cfg, enablePaypal: e.target.checked })
+                    }
+                  />
+                  <span>💳 PayPal (requiere claves en .env)</span>
+                </label>
+              </div>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1">

@@ -50,6 +50,16 @@ export async function POST(req: Request) {
     }
 
     const config = await getSiteConfig();
+    if (
+      (method === "PAGO_MOVIL" && !config.enablePagoMovil) ||
+      (method === "TRANSFERENCIA_BS" && !config.enableTransferencia) ||
+      (method === "BINANCE" && !config.enableBinance)
+    ) {
+      return NextResponse.json(
+        { error: "Este método de pago no está habilitado actualmente." },
+        { status: 400 }
+      );
+    }
     const { rate: bcvRate } = await getEffectiveBcvRate(
       config.bcvRateVes,
       config.autoFetchBcv

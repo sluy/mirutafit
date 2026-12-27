@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "../login/route";
-import { deleteBookChapter, upsertBookChapter } from "@/lib/store";
+import {
+  deleteBookChapter,
+  getBookChapters,
+  upsertBookChapter,
+} from "@/lib/store";
 
 function slugify(text: string): string {
   return text
@@ -41,7 +45,16 @@ export async function POST(req: Request) {
       );
     }
 
-    const slug = `capitulo-${num}-${slugify(title)}`.slice(0, 90);
+    // Conserva el slug existente al editar un capítulo para no romper enlaces ni progreso guardado
+    let existingSlug: string | undefined;
+    if (body.id) {
+      const all = await getBookChapters({ includeUnpublished: true });
+      existingSlug = all.find((c) => c.id === body.id)?.slug;
+    }
+
+    const slug =
+      existingSlug ||
+      `${String(num).padStart(2, "0")}-${slugify(title)}`.slice(0, 90);
     const saved = await upsertBookChapter({
       id: body.id,
       number: num,

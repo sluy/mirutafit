@@ -174,6 +174,18 @@ export function BookReaderClient({
       ? allChapters[currentIndex + 1]
       : null;
 
+  const canDownloadPdf = Boolean(
+    hasFullAccess && (config.allowPdfDownload || currentUser?.role === "ADMIN")
+  );
+  const enabledPaymentSummary = [
+    (config.enablePagoMovil || config.enableTransferencia) &&
+      "Venezuela (Pago Móvil / Transferencia)",
+    config.enableBinance && "Binance",
+    config.enablePaypal && Boolean(paypalClientId) && "PayPal",
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   const palette = THEME_STYLES[theme];
 
   return (
@@ -273,16 +285,16 @@ export function BookReaderClient({
               ))}
             </div>
 
-            {hasFullAccess ? (
+            {canDownloadPdf ? (
               <a
                 href="/api/book/pdf"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#3E593C] text-white px-3 py-1.5 text-xs font-semibold hover:opacity-95 transition"
-                title="Descargar tu copia personal en PDF"
+                title="Descargar copia en PDF"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Mi PDF</span>
+                <span className="hidden sm:inline">PDF</span>
               </a>
-            ) : (
+            ) : !hasFullAccess ? (
               <button
                 type="button"
                 onClick={() => setCheckoutOpen(true)}
@@ -290,7 +302,7 @@ export function BookReaderClient({
               >
                 <span>Desbloquear · ${config.bookPriceUsd.toFixed(2)}</span>
               </button>
-            )}
+            ) : null}
 
             {currentUser ? (
               <button
@@ -415,10 +427,9 @@ export function BookReaderClient({
               </h2>
               <p className={`text-sm sm:text-base max-w-md mx-auto ${palette.muted}`}>
                 Desbloquea las {config.bookPagesCount} páginas de{" "}
-                <strong>{config.bookTitle}</strong>, mis 8 Reglas de Oro y tu
-                copia personal descargable en PDF por solo{" "}
-                <strong>${config.bookPriceUsd.toFixed(2)} USD</strong> (Pago
-                Móvil a BCV, Binance o PayPal).
+                <strong>{config.bookTitle}</strong> y Las Ocho Reglas del Camino
+                por solo <strong>${config.bookPriceUsd.toFixed(2)} USD</strong>
+                {enabledPaymentSummary ? ` (${enabledPaymentSummary})` : ""}.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -441,7 +452,18 @@ export function BookReaderClient({
               </div>
             </div>
           ) : (
-            <div className={FONT_SCALE_CLASS[fontScale]}>
+            <div
+              onCopy={(e) => {
+                if (!chapter.isFreePreview && currentUser?.role !== "ADMIN") {
+                  e.preventDefault();
+                }
+              }}
+              className={`${FONT_SCALE_CLASS[fontScale]} ${
+                !chapter.isFreePreview && currentUser?.role !== "ADMIN"
+                  ? "select-none print:hidden"
+                  : ""
+              }`}
+            >
               <MarkdownBookContent content={chapter.content} />
             </div>
           )}
@@ -459,11 +481,11 @@ export function BookReaderClient({
                 Sigue leyendo los 26 capítulos y Las Ocho Reglas del Camino
               </h3>
               <p className={`text-sm sm:text-base ${palette.muted}`}>
-                Obtén acceso permanente en este lector interactivo + descarga de
-                tu PDF personal offline. Puedes pagar en Bolívares por Pago
-                Móvil a tasa BCV (~Bs.{" "}
-                {Math.round(config.bookPriceUsd * effectiveBcvRate)}), Binance o
-                PayPal.
+                Obtén acceso permanente a todo el libro en este lector digital
+                desde tu celular o computadora.
+                {enabledPaymentSummary
+                  ? ` Disponible vía ${enabledPaymentSummary}.`
+                  : ""}
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <button

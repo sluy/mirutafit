@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,6 +14,7 @@ import {
   Heart,
   LockOpen,
   LogIn,
+  LogOut,
   Shield,
   Smartphone,
   TrendingUp,
@@ -22,8 +24,8 @@ import {
 import { BookChapterData, SiteConfigData } from "@/lib/default-data";
 import { UserRecord } from "@/lib/store";
 import { CalorieCalculator } from "./CalorieCalculator";
-import { FreeGuideSection } from "./FreeGuideSection";
 import { SponsorForm } from "./SponsorForm";
+import { SupportBlock } from "./SupportBlock";
 import { LoginModal } from "./LoginModal";
 import { CheckoutModal } from "./CheckoutModal";
 
@@ -54,7 +56,6 @@ export function LandingShell({
   config,
   effectiveBcvRate,
   firstFreeChapter,
-  totalChaptersCount,
   currentUser,
   latestProgress,
   googleEnabled,
@@ -63,16 +64,36 @@ export function LandingShell({
   config: SiteConfigData;
   effectiveBcvRate: number;
   firstFreeChapter: BookChapterData;
-  totalChaptersCount: number;
   currentUser: UserRecord | null;
   latestProgress: { chapterSlug: string; progressPercent: number } | null;
   googleEnabled: boolean;
   paypalClientId?: string;
 }) {
+  const router = useRouter();
   const [loginOpen, setLoginOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
-  const priceVes = Math.round(config.bookPriceUsd * effectiveBcvRate);
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.refresh();
+  }
+
+  const paypalActive = Boolean(config.enablePaypal && paypalClientId);
+  const enabledPaymentLabels: string[] = [];
+  if (config.enablePagoMovil && config.enableTransferencia) {
+    enabledPaymentLabels.push("🇻🇪 Venezuela (Pago Móvil / Transferencia)");
+  } else if (config.enablePagoMovil) {
+    enabledPaymentLabels.push("🇻🇪 Venezuela (Pago Móvil)");
+  } else if (config.enableTransferencia) {
+    enabledPaymentLabels.push("🇻🇪 Venezuela (Transferencia)");
+  }
+  if (config.enableBinance) {
+    enabledPaymentLabels.push("🟡 Binance");
+  }
+  if (paypalActive) {
+    enabledPaymentLabels.push("💳 PayPal");
+  }
+
   const hasAccess = Boolean(
     currentUser?.hasBookAccess || currentUser?.role === "ADMIN"
   );
@@ -136,6 +157,14 @@ export function LandingShell({
                   Panel Admin
                 </Link>
               )}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1 rounded-full bg-black/20 hover:bg-black/30 px-3 py-0.5 font-semibold transition cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Salir</span>
+              </button>
             </div>
           </div>
         </div>
@@ -153,7 +182,7 @@ export function LandingShell({
                 MiRutaFit
               </span>
               <span className="text-[11px] text-ink-muted block mt-0.5">
-                +40 kg menos · A mi ritmo
+                {config.brandTagline}
               </span>
             </div>
           </a>
@@ -169,10 +198,13 @@ export function LandingShell({
               El Libro
             </a>
             <a href="#herramientas" className="hover:text-ink transition">
-              Recursos Gratis
+              Calculadora
             </a>
             <a href="#comunidad" className="hover:text-ink transition">
               Redes
+            </a>
+            <a href="#apoyar" className="hover:text-ink transition">
+              Apoyar
             </a>
             <a href="#sponsors" className="hover:text-ink transition">
               Sponsors
@@ -217,33 +249,28 @@ export function LandingShell({
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-16 sm:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-sand border border-warm-border px-3.5 py-1.5 text-xs font-semibold text-ink-secondary">
-                <span className="inline-block w-2 h-2 rounded-full bg-terracotta" />
-                <span>+40 kg menos desde febrero · Sin rebotes ni carreras</span>
-                <span className="text-ink-muted">·</span>
-                <span className="text-olive">{config.subscribersLabel} en comunidad</span>
-              </div>
-
               <h1 className="heading-hero font-bold text-ink">
-                Todos tenemos una silla donde llevamos años{" "}
+                No necesitas tener la vida resuelta para empezar. Necesitas{" "}
                 <span className="text-terracotta italic font-semibold">
-                  dejando nuestra vida
+                  empezar
                 </span>{" "}
-                para después.
+                para recuperar tu vida.
               </h1>
 
               <div className="prose-editorial space-y-3 text-base sm:text-lg text-ink-secondary">
                 <p>
-                  Llegué a pesar <strong>198 kilos</strong> en una etapa de mi
-                  vida y a apoyarme en un bastón para caminar. Bajé, volví a
-                  subir y pasé años en intentos que nunca duraban… hasta que
-                  entendí lo que ninguna dieta enseña:{" "}
+                  En mi peor momento llegué a pesar <strong>198 kilos</strong> y
+                  hasta perdí la movilidad para caminar con normalidad. Viví
+                  atrapado en un vaivén agotador: perdía peso, lo volvía a ganar
+                  y todo iba a peor. Hasta que aprendí la verdad que casi nadie
+                  te enseña:{" "}
                   <strong>
-                    esperar condiciones perfectas —o cambiar a los golpes— solo
-                    te devuelve al punto cero
+                    esperar condiciones perfectas —o querer cambiar a los
+                    golpes— siempre te devuelve al punto cero
                   </strong>
-                  . Desde febrero llevo más de 40 kg menos a mi ritmo, y escribí
-                  el libro sobre lo que por fin hizo que el cambio se quedara.
+                  . Desde febrero llevo más de 40 kg menos a mi propio ritmo, y
+                  en este libro plasmé con todo el cariño lo que por fin me
+                  llevó a recuperar mi vida.
                 </p>
               </div>
 
@@ -278,20 +305,16 @@ export function LandingShell({
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs sm:text-sm text-ink-muted">
-                <span>🇻🇪 Pago Móvil a tasa BCV (~Bs. {priceVes})</span>
-                <span>·</span>
-                <span>🟡 Binance USDT</span>
-                <span>·</span>
-                <span>💳 PayPal</span>
-                <span>·</span>
-                <a
-                  href="#herramientas"
-                  className="text-ink font-semibold underline underline-offset-4"
-                >
-                  Ver calculadora y guía gratis ↓
-                </a>
-              </div>
+              {enabledPaymentLabels.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-xs sm:text-sm text-ink-muted">
+                  {enabledPaymentLabels.map((label, idx) => (
+                    <span key={label} className="inline-flex items-center gap-3">
+                      {idx > 0 && <span aria-hidden="true">·</span>}
+                      <span>{label}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* MOCKUP EDITORIAL 3D DEL LIBRO */}
@@ -330,14 +353,25 @@ export function LandingShell({
                       <div className="flex items-center gap-2">
                         <Smartphone className="w-4 h-4 text-[#E07A59] shrink-0" />
                         <span>
-                          Lector web cómodo para celular (modo papel, sepia y noche)
+                          Lectura cómoda en celular o PC (modo papel, sepia y noche)
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Download className="w-4 h-4 text-[#9DC19B] shrink-0" />
-                        <span>
-                          Incluye descarga en PDF con tu nombre para leer sin internet
-                        </span>
+                        {config.allowPdfDownload ? (
+                          <>
+                            <Download className="w-4 h-4 text-[#9DC19B] shrink-0" />
+                            <span>
+                              Incluye descarga en PDF con tu nombre
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <BookOpen className="w-4 h-4 text-[#9DC19B] shrink-0" />
+                            <span>
+                              Guarda tu avance automáticamente donde lo dejaste
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -388,17 +422,16 @@ export function LandingShell({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <article className="rounded-3xl bg-card border border-warm-border p-6 sm:p-7 space-y-3">
                 <span className="inline-block font-serif text-sm font-bold text-terracotta bg-terracotta/10 px-3 py-1 rounded-full">
-                  1 · El ciclo que no duraba
+                  1 · El punto de quiebre
                 </span>
                 <h3 className="font-serif text-xl font-semibold text-ink">
-                  Espectador de mi propia vida desde una silla
+                  De espectador de mi propia vida a volver a ser mi prioridad
                 </h3>
                 <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-                  Entre jornadas de 15 horas sentado, subidas y bajadas que
-                  nunca se sostenían, y unas fiestas de diciembre viendo a mi
-                  familia bailar y disfrutar mientras el dolor y mi cuerpo me
-                  dejaban clavado en una silla, entendí que no podía seguir
-                  dejándome para después.
+                  Entre jornadas de 15 horas sentado trabajando y dedicándole
+                  todo mi tiempo a los demás, dejé de verme, dejé de atenderme y
+                  me puse de último en la fila. Después de miles de intentos
+                  fallidos entendí que no podía seguir dejándome para después.
                 </p>
               </article>
 
@@ -420,16 +453,17 @@ export function LandingShell({
 
               <article className="rounded-3xl bg-card border border-olive/30 p-6 sm:p-7 space-y-3">
                 <span className="inline-block font-serif text-sm font-bold text-olive bg-olive-soft px-3 py-1 rounded-full">
-                  3 · +40 kg menos después
+                  3 · El verdadero motor
                 </span>
                 <h3 className="font-serif text-xl font-semibold text-ink">
-                  Construir con lo que tienes hoy, no con fantasías
+                  Progresar incluso cuando no hay ánimo ni escenario ideal
                 </h3>
                 <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-                  Sin gimnasio privado al inicio, sin dinero de sobra y
-                  atravesando meses donde no tenía ánimos ni de grabar. Lo que
-                  me sostuvo no fue la motivación: fueron reglas mentales que
-                  cualquiera puede adaptar a su propia batalla.
+                  Sin gimnasios privados, sin dinero de sobra y atravesando
+                  meses enteros sin ánimos ni fuerza de voluntad. Lo que me
+                  permite seguir avanzando no es la motivación: son reglas
+                  mentales que quiero compartir para que más personas podamos
+                  cambiar juntos.
                 </p>
               </article>
             </div>
@@ -481,10 +515,12 @@ export function LandingShell({
               <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-warm-border">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-olive">
-                    Acceso Digital Completo
+                    Edición Digital Oficial
                   </span>
                   <h3 className="font-serif text-2xl font-bold text-ink mt-0.5">
-                    Lector Web + PDF Personalizado
+                    {config.allowPdfDownload
+                      ? "Lector Web + PDF Personalizado"
+                      : "Acceso Permanente al Lector Digital"}
                   </h3>
                 </div>
                 <div className="text-end">
@@ -501,19 +537,21 @@ export function LandingShell({
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-5 h-5 text-olive shrink-0 mt-0.5" />
                   <span>
-                    <strong>Léelo directo en tu teléfono o PC:</strong> letra
-                    ajustable, tema papel/noche y guardado automático de por
-                    dónde vas ({totalChaptersCount} capítulos cargados /{" "}
-                    {config.bookPagesCount} páginas).
+                    <strong>Léelo directo en tu teléfono, tablet o PC:</strong>{" "}
+                    letra ajustable, tema papel/sepia/noche y guardado
+                    automático de por dónde vas ({config.bookPagesCount}{" "}
+                    páginas).
                   </span>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-olive shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Descarga tu PDF offline:</strong> llévalo contigo
-                    aunque no tengas internet o datos.
-                  </span>
-                </li>
+                {config.allowPdfDownload && (
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-5 h-5 text-olive shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Descarga tu PDF personal:</strong> con sello a tu
+                      nombre para lectura offline.
+                    </span>
+                  </li>
+                )}
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-5 h-5 text-olive shrink-0 mt-0.5" />
                   <span>
@@ -521,14 +559,15 @@ export function LandingShell({
                     toque usando Google o un código rápido a tu correo.
                   </span>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-olive shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Pagos fáciles desde Venezuela o el exterior:</strong>{" "}
-                    Pago Móvil y Transferencia a tasa BCV (hoy ~Bs. {priceVes}),
-                    Binance USDT y PayPal.
-                  </span>
-                </li>
+                {enabledPaymentLabels.length > 0 && (
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-5 h-5 text-olive shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Métodos disponibles:</strong>{" "}
+                      {enabledPaymentLabels.join(" · ")}.
+                    </span>
+                  </li>
+                )}
               </ul>
 
               {/* Mini adelanto del Prólogo + Capítulo 1 */}
@@ -578,29 +617,26 @@ export function LandingShell({
           </div>
         </section>
 
-        {/* HERRAMIENTAS Y RECURSOS GRATUITOS */}
+        {/* HERRAMIENTA GRATUITA: CALCULADORA */}
         <section
           id="herramientas"
           className="bg-sand/55 border-y border-warm-border py-16 sm:py-24"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-            <div className="max-w-2xl space-y-3">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
+            <div className="text-center space-y-3">
               <span className="text-xs font-bold uppercase tracking-widest text-olive">
-                Recursos Abiertos · Cero Costo
+                Herramienta Abierta · Uso Orientativo
               </span>
               <h2 className="heading-section font-bold text-ink">
-                Herramientas gratuitas para que des tu primer paso con cabeza fría
+                Conoce tu gasto calórico diario sin caer en extremos
               </h2>
-              <p className="text-base text-ink-secondary">
-                Usa mi calculadora de gasto calórico diario y lee la guía base
-                abierta aquí mismo, sin pagar un centavo ni crear cuentas.
+              <p className="text-base text-ink-secondary max-w-xl mx-auto">
+                Una referencia práctica para entender cuánta energía usa tu
+                cuerpo hoy, sin inventar dietas locas ni recortes absurdos.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-              <CalorieCalculator onOpenBook={() => setCheckoutOpen(true)} />
-              <FreeGuideSection />
-            </div>
+            <CalorieCalculator onOpenBook={() => setCheckoutOpen(true)} />
           </div>
         </section>
 
@@ -703,6 +739,15 @@ export function LandingShell({
           </div>
         </section>
 
+        {/* APOYO VOLUNTARIO / DONACIONES */}
+        <section id="apoyar" className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-22">
+          <SupportBlock
+            config={config}
+            effectiveBcvRate={effectiveBcvRate}
+            paypalClientId={paypalClientId}
+          />
+        </section>
+
         {/* SPONSORS & MEDIA KIT */}
         <section
           id="sponsors"
@@ -777,13 +822,24 @@ export function LandingShell({
             <Link href="/leer" className="hover:text-white transition">
               Lector del Libro
             </Link>
-            <button
-              type="button"
-              onClick={() => setLoginOpen(true)}
-              className="hover:text-white transition cursor-pointer"
-            >
-              Entrar a mi cuenta
-            </button>
+            {currentUser ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="hover:text-white transition cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Cerrar sesión</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setLoginOpen(true)}
+                className="hover:text-white transition cursor-pointer"
+              >
+                Entrar a mi cuenta
+              </button>
+            )}
           </div>
         </div>
       </footer>

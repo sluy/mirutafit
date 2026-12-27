@@ -55,6 +55,16 @@ export async function GET() {
     getLatestApprovedOrderForUser(user.email),
   ]);
 
+  if (!config.allowPdfDownload && user.role !== "ADMIN") {
+    return NextResponse.json(
+      {
+        error:
+          "La lectura de este ejemplar está habilitada exclusivamente dentro del lector digital de mirutafit.com.",
+      },
+      { status: 403 }
+    );
+  }
+
   const pdfDoc = await PDFDocument.create();
   const serifRegular = await pdfDoc.embedFont(StandardFonts.TimesRoman);
   const serifBold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);

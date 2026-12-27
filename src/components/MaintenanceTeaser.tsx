@@ -11,12 +11,18 @@ import {
   Video,
 } from "lucide-react";
 import { SiteConfigData } from "@/lib/default-data";
+import { CalorieCalculator } from "./CalorieCalculator";
+import { SupportBlock } from "./SupportBlock";
 
 export function MaintenanceTeaser({
   config,
+  effectiveBcvRate,
+  paypalClientId,
   isAdminPreview = false,
 }: {
   config: SiteConfigData;
+  effectiveBcvRate: number;
+  paypalClientId?: string;
   isAdminPreview?: boolean;
 }) {
   const [email, setEmail] = useState("");
@@ -88,7 +94,7 @@ export function MaintenanceTeaser({
               MiRutaFit
             </span>
             <span className="text-[11px] text-ink-muted block mt-0.5">
-              +40 kg menos · A mi propio ritmo
+              {config.brandTagline}
             </span>
           </div>
         </div>
@@ -235,6 +241,18 @@ export function MaintenanceTeaser({
               </form>
             )}
           </div>
+        </div>
+
+        {/* Herramienta gratuita activa mientras llega el lanzamiento: Calculadora */}
+        <div className="mt-10 space-y-6">
+          <CalorieCalculator />
+
+          <SupportBlock
+            config={config}
+            effectiveBcvRate={effectiveBcvRate}
+            paypalClientId={paypalClientId}
+            compact
+          />
         </div>
       </main>
 

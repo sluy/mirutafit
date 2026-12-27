@@ -23,6 +23,18 @@ export default async function ChapterReaderPage(
 
   const chapter = chapters.find((c) => c.slug === slug);
   if (!chapter) {
+    // Si un capítulo fue renombrado, redirige suavemente buscando su número de orden
+    const numMatch = slug.match(/^(?:capitulo-)?0*(\d+)-/i);
+    if (numMatch) {
+      const targetNum = Number(numMatch[1]);
+      const byNumber = chapters.find((c) => c.number === targetNum);
+      if (byNumber) {
+        redirect(`/leer/${byNumber.slug}`);
+      }
+    }
+    if (chapters[0]) {
+      redirect(`/leer/${chapters[0].slug}`);
+    }
     notFound();
   }
 

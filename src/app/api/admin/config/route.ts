@@ -16,6 +16,25 @@ export async function POST(req: Request) {
         typeof body.maintenanceMode === "boolean"
           ? body.maintenanceMode
           : undefined,
+      brandTagline: body.brandTagline?.trim(),
+      allowPdfDownload:
+        typeof body.allowPdfDownload === "boolean"
+          ? body.allowPdfDownload
+          : undefined,
+      enablePagoMovil:
+        typeof body.enablePagoMovil === "boolean"
+          ? body.enablePagoMovil
+          : undefined,
+      enableTransferencia:
+        typeof body.enableTransferencia === "boolean"
+          ? body.enableTransferencia
+          : undefined,
+      enableBinance:
+        typeof body.enableBinance === "boolean"
+          ? body.enableBinance
+          : undefined,
+      enablePaypal:
+        typeof body.enablePaypal === "boolean" ? body.enablePaypal : undefined,
       bookTitle: body.bookTitle?.trim(),
       bookSubtitle: body.bookSubtitle?.trim(),
       bookPriceUsd:

@@ -3,6 +3,12 @@ import bookManuscript from "./book-manuscript.json";
 export interface SiteConfigData {
   id: string;
   maintenanceMode: boolean;
+  brandTagline: string;
+  allowPdfDownload: boolean;
+  enablePagoMovil: boolean;
+  enableTransferencia: boolean;
+  enableBinance: boolean;
+  enablePaypal: boolean;
   bookTitle: string;
   bookSubtitle: string;
   bookPriceUsd: number;
@@ -39,6 +45,12 @@ export interface BookChapterData {
 export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   id: "main",
   maintenanceMode: true,
+  brandTagline: "Volver a vivir, a tu ritmo",
+  allowPdfDownload: false,
+  enablePagoMovil: true,
+  enableTransferencia: true,
+  enableBinance: true,
+  enablePaypal: false,
   bookTitle: "DEJAR DE ESPERAR",
   bookSubtitle:
     "Empieza con lo que tienes, construye la vida que quieres",
