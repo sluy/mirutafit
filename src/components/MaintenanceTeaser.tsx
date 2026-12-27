@@ -145,7 +145,7 @@ export function MaintenanceTeaser({
                   </span>
                   <div>
                     <span className="text-[11px] uppercase tracking-wider text-[#C9BFB2] block">
-                      Día a día y anuncios
+                      Comunidad principal · {config.subscribersLabel}
                     </span>
                     <span className="font-serif text-lg font-bold text-white block">
                       Sígueme en TikTok
@@ -170,7 +170,7 @@ export function MaintenanceTeaser({
                   </span>
                   <div>
                     <span className="text-[11px] uppercase tracking-wider text-white/80 block">
-                      Videos a fondo · {config.subscribersLabel}
+                      Charlas y proceso a fondo
                     </span>
                     <span className="font-serif text-lg font-bold text-white block">
                       Canal de YouTube

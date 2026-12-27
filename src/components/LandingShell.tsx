@@ -731,7 +731,7 @@ export function LandingShell({
                     {config.subscribersLabel}
                   </p>
                   <p className="text-xs text-ink-muted">
-                    Suscriptores y seguidores orgánicos
+                    Seguidores orgánicos en TikTok y comunidad
                   </p>
                 </div>
                 <div className="rounded-2xl bg-card border border-warm-border p-4">
