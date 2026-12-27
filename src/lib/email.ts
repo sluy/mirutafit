@@ -7,10 +7,17 @@ function getAppUrl(): string {
   );
 }
 
+export function isResendConfigured(): boolean {
+  const key = process.env.RESEND_API_KEY?.trim() || "";
+  if (!key || key.includes("tu_nueva_api_key") || key.includes("tu_clave")) {
+    return false;
+  }
+  return key.startsWith("re_");
+}
+
 function getResendClient(): Resend | null {
-  const key = process.env.RESEND_API_KEY?.trim();
-  if (!key) return null;
-  return new Resend(key);
+  if (!isResendConfigured()) return null;
+  return new Resend(process.env.RESEND_API_KEY!.trim());
 }
 
 function getFromAddress(): string {

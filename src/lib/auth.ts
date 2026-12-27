@@ -11,6 +11,14 @@ import {
 export const SESSION_COOKIE_NAME = "mrf_session";
 const SESSION_MAX_AGE_SECONDS = 180 * 24 * 60 * 60; // 180 días
 
+export function isGoogleOAuthConfigured(): boolean {
+  const id = process.env.GOOGLE_CLIENT_ID?.trim() || "";
+  const secret = process.env.GOOGLE_CLIENT_SECRET?.trim() || "";
+  if (!id || !secret) return false;
+  if (id.startsWith("tu_") || secret.startsWith("tu_")) return false;
+  return id.includes(".apps.googleusercontent.com");
+}
+
 function getSecretKey(): Uint8Array {
   const raw =
     process.env.AUTH_SECRET ||

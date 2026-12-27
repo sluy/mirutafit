@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isGoogleOAuthConfigured } from "@/lib/auth";
 import { getEffectiveBcvRate } from "@/lib/bcv";
 import {
   getBookChapters,
@@ -39,9 +39,7 @@ export default async function HomePage(props: PageProps<"/">) {
     ? await getLatestReadingProgress(currentUser.id)
     : null;
 
-  const googleEnabled = Boolean(
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-  );
+  const googleEnabled = isGoogleOAuthConfigured();
 
   return (
     <LandingShell

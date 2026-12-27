@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isGoogleOAuthConfigured } from "@/lib/auth";
 import { getEffectiveBcvRate } from "@/lib/bcv";
 import { getBookChapters, getSiteConfig } from "@/lib/store";
 import { BookReaderClient } from "@/components/BookReaderClient";
@@ -36,9 +36,7 @@ export default async function ChapterReaderPage(
   );
   const isLocked = !chapter.isFreePreview && !hasFullAccess;
 
-  const googleEnabled = Boolean(
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-  );
+  const googleEnabled = isGoogleOAuthConfigured();
 
   return (
     <BookReaderClient

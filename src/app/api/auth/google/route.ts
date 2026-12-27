@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import crypto from "node:crypto";
+import { isGoogleOAuthConfigured } from "@/lib/auth";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -10,7 +11,7 @@ export async function GET(req: Request) {
     ""
   );
 
-  if (!clientId) {
+  if (!clientId || !isGoogleOAuthConfigured()) {
     return NextResponse.redirect(`${appBase}/?auth=google-not-configured`);
   }
 

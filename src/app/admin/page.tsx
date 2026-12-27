@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isGoogleOAuthConfigured } from "@/lib/auth";
+import { isResendConfigured } from "@/lib/email";
 import { getEffectiveBcvRate } from "@/lib/bcv";
 import { isDatabaseConfigured } from "@/lib/prisma";
 import {
@@ -16,9 +17,7 @@ import {
 export default async function AdminPage() {
   await connection();
   const user = await getCurrentUser();
-  const googleEnabled = Boolean(
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-  );
+  const googleEnabled = isGoogleOAuthConfigured();
 
   if (!user || user.role !== "ADMIN") {
     return <AdminLoginCard googleEnabled={googleEnabled} />;
@@ -44,7 +43,7 @@ export default async function AdminPage() {
       inquiries={inquiries}
       integrationsStatus={{
         postgres: isDatabaseConfigured,
-        resend: Boolean(process.env.RESEND_API_KEY),
+        resend: isResendConfigured(),
         google: googleEnabled,
         paypal: Boolean(
           process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID &&
