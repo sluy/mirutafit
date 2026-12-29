@@ -489,18 +489,48 @@ export function CheckoutModal({
         )}
 
         {method === "TRANSFERENCIA_BS" && (
-          <div className="rounded-2xl bg-paper border border-warm-border p-4 space-y-2 text-sm">
+          <div className="rounded-2xl bg-paper border border-warm-border p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-terracotta">
-                Datos para Transferencia Bancaria
+                Datos de Transferencia Bancaria
               </span>
-              <span className="font-bold text-ink">
-                Bs. {totalVes.toLocaleString("es-VE", { minimumFractionDigits: 2 })}
+              <span className="text-sm font-bold text-ink">
+                Monto exacto: Bs.{" "}
+                {totalVes.toLocaleString("es-VE", { minimumFractionDigits: 2 })}
               </span>
             </div>
-            <p className="text-ink-secondary whitespace-pre-line">
-              {config.bankTransferDetails}
-            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+              {[
+                { label: "Banco", val: config.transferBank },
+                { label: "Número de Cuenta", val: config.transferAccountNumber },
+                { label: "Titular", val: config.transferHolder },
+                { label: "Cédula / RIF", val: config.transferCedula },
+              ]
+                .filter((r) => Boolean(r.val))
+                .map((row) => (
+                  <div
+                    key={row.label}
+                    className="rounded-xl bg-card border border-warm-border px-3 py-2 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-ink-muted">{row.label}</p>
+                      <p className="font-semibold text-ink truncate">{row.val}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyText(`tr-${row.label}`, row.val)}
+                      aria-label={`Copiar ${row.label}`}
+                      className="p-1.5 rounded-lg hover:bg-sand text-ink-secondary cursor-pointer shrink-0"
+                    >
+                      {copiedField === `tr-${row.label}` ? (
+                        <Check className="w-4 h-4 text-olive" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                ))}
+            </div>
           </div>
         )}
 

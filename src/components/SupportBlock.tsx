@@ -218,13 +218,50 @@ export function SupportBlock({
           )}
 
           {activeMethod === "TRANSFERENCIA_BS" && (
-            <div className="rounded-2xl bg-paper border border-warm-border p-4 space-y-2 text-sm">
-              <span className="text-xs font-bold uppercase tracking-wider text-terracotta block">
-                Transferencia Bancaria (Venezuela)
-              </span>
-              <p className="text-ink-secondary whitespace-pre-line">
-                {config.bankTransferDetails}
-              </p>
+            <div className="rounded-2xl bg-paper border border-warm-border p-4 space-y-2.5 text-sm">
+              <div className="flex items-center justify-between text-xs text-ink-muted">
+                <span className="font-bold uppercase tracking-wider text-terracotta">
+                  Datos de Transferencia
+                </span>
+                <span>Ref. BCV hoy: Bs. {effectiveBcvRate.toFixed(2)} / $1</span>
+              </div>
+              {[
+                { label: "Banco", val: config.transferBank },
+                {
+                  label: "Número de Cuenta",
+                  val: config.transferAccountNumber,
+                },
+                { label: "Titular", val: config.transferHolder },
+                { label: "Cédula / RIF", val: config.transferCedula },
+              ]
+                .filter((r) => Boolean(r.val))
+                .map((row) => (
+                  <div
+                    key={row.label}
+                    className="rounded-xl bg-card border border-warm-border px-3.5 py-2 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-ink-muted block">
+                        {row.label}
+                      </span>
+                      <span className="font-semibold text-ink truncate block">
+                        {row.val}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyVal(`tr-${row.label}`, row.val)}
+                      className="p-1.5 rounded-lg hover:bg-sand text-ink-secondary cursor-pointer shrink-0"
+                      aria-label={`Copiar ${row.label}`}
+                    >
+                      {copiedKey === `tr-${row.label}` ? (
+                        <Check className="w-4 h-4 text-olive" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                ))}
             </div>
           )}
 

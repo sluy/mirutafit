@@ -1454,19 +1454,75 @@ export function AdminDashboardClient({
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label htmlFor="cfg-transfer" className="text-xs font-semibold">
-                  Datos de Transferencia Bancaria
-                </label>
-                <textarea
-                  id="cfg-transfer"
-                  rows={2}
-                  value={cfg.bankTransferDetails}
-                  onChange={(e) =>
-                    setCfg({ ...cfg, bankTransferDetails: e.target.value })
-                  }
-                  className="rounded-xl border border-warm-border bg-paper px-3.5 py-2.5"
-                />
+              <div className="pt-2 space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-terracotta">
+                  Datos de Transferencia Bancaria (campos individuales con botón copiar)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="cfg-tr-bank" className="text-xs font-semibold">
+                      Banco y Tipo de Cuenta
+                    </label>
+                    <input
+                      id="cfg-tr-bank"
+                      type="text"
+                      placeholder="0102 · Banco de Venezuela (Corriente)"
+                      value={cfg.transferBank}
+                      onChange={(e) =>
+                        setCfg({ ...cfg, transferBank: e.target.value })
+                      }
+                      className="rounded-xl border border-warm-border bg-paper px-3 py-2.5"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="cfg-tr-acc" className="text-xs font-semibold">
+                      Número de Cuenta (20 dígitos)
+                    </label>
+                    <input
+                      id="cfg-tr-acc"
+                      type="text"
+                      placeholder="0102..."
+                      value={cfg.transferAccountNumber}
+                      onChange={(e) =>
+                        setCfg({
+                          ...cfg,
+                          transferAccountNumber: e.target.value,
+                        })
+                      }
+                      className="rounded-xl border border-warm-border bg-paper px-3 py-2.5 font-mono text-sm"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="cfg-tr-holder" className="text-xs font-semibold">
+                      Titular de la Cuenta
+                    </label>
+                    <input
+                      id="cfg-tr-holder"
+                      type="text"
+                      placeholder="Nombre y Apellido"
+                      value={cfg.transferHolder}
+                      onChange={(e) =>
+                        setCfg({ ...cfg, transferHolder: e.target.value })
+                      }
+                      className="rounded-xl border border-warm-border bg-paper px-3 py-2.5"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="cfg-tr-ci" className="text-xs font-semibold">
+                      Cédula / RIF Titular
+                    </label>
+                    <input
+                      id="cfg-tr-ci"
+                      type="text"
+                      placeholder="V-00000000"
+                      value={cfg.transferCedula}
+                      onChange={(e) =>
+                        setCfg({ ...cfg, transferCedula: e.target.value })
+                      }
+                      className="rounded-xl border border-warm-border bg-paper px-3 py-2.5"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 

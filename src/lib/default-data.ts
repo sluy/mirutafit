@@ -19,6 +19,10 @@ export interface SiteConfigData {
   pagoMovilBank: string;
   pagoMovilPhone: string;
   pagoMovilCedula: string;
+  transferBank: string;
+  transferAccountNumber: string;
+  transferHolder: string;
+  transferCedula: string;
   bankTransferDetails: string;
   binancePayId: string;
   binanceUsdtAddress: string;
@@ -62,8 +66,11 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   pagoMovilBank: "0102 · Banco de Venezuela",
   pagoMovilPhone: "0412-0000000",
   pagoMovilCedula: "V-00.000.000",
-  bankTransferDetails:
-    "Banco de Venezuela · Cuenta Corriente 0102-0000-00-0000000000 · V-00.000.000",
+  transferBank: "0102 · Banco de Venezuela (Corriente)",
+  transferAccountNumber: "01020000000000000000",
+  transferHolder: "MiRutaFit",
+  transferCedula: "V-00.000.000",
+  bankTransferDetails: "",
   binancePayId: "mirutafit@binance (configurable en /admin)",
   binanceUsdtAddress: "USDT Red TRC20 / Binance Pay ID",
   youtubeUrl: "https://www.youtube.com/@MiRutaFit",
