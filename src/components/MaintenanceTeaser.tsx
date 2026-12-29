@@ -7,12 +7,16 @@ import {
   ExternalLink,
   Eye,
   Flame,
+  Shield,
   Sparkles,
+  TrendingUp,
+  Users,
   Video,
 } from "lucide-react";
 import { SiteConfigData } from "@/lib/default-data";
 import { CalorieCalculator } from "./CalorieCalculator";
 import { SupportBlock } from "./SupportBlock";
+import { SponsorForm } from "./SponsorForm";
 
 export function MaintenanceTeaser({
   config,
@@ -83,33 +87,56 @@ export function MaintenanceTeaser({
         className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[42rem] h-[42rem] rounded-full bg-gradient-to-b from-terracotta/12 via-sand/60 to-transparent blur-3xl"
       />
 
-      {/* Cabecera minimalista */}
-      <header className="relative z-10 max-w-4xl w-full mx-auto px-5 pt-8 sm:pt-12 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="w-10 h-10 rounded-xl bg-ink text-paper font-serif font-bold text-xl inline-flex items-center justify-center shadow-sm">
-            M
-          </span>
-          <div>
-            <span className="font-serif font-bold text-xl tracking-tight text-ink block leading-none">
-              MiRutaFit
+      {/* Cabecera estilo One-Page con accesos rápidos */}
+      <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-warm-border">
+        <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <a href="#sorpresa" className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-ink text-paper font-serif font-bold text-lg inline-flex items-center justify-center shadow-2xs">
+              M
             </span>
-            <span className="text-[11px] text-ink-muted block mt-0.5">
-              {config.brandTagline}
-            </span>
-          </div>
-        </div>
+            <div>
+              <span className="font-serif font-bold text-lg tracking-tight text-ink block leading-none">
+                MiRutaFit
+              </span>
+              <span className="text-[11px] text-ink-muted block mt-0.5">
+                {config.brandTagline}
+              </span>
+            </div>
+          </a>
 
-        <span className="inline-flex items-center gap-2 rounded-full bg-card border border-warm-border px-3.5 py-1.5 text-xs font-semibold text-ink-secondary shadow-2xs">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta" />
+          <nav
+            aria-label="Navegación rápida"
+            className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-ink-secondary"
+          >
+            <a href="#sorpresa" className="hidden sm:inline hover:text-ink transition">
+              Redes
+            </a>
+            <a href="#calculadora" className="hover:text-ink transition">
+              Calculadora
+            </a>
+            <a
+              href="#apoyar"
+              className="text-terracotta hover:text-terracotta-dark transition"
+            >
+              Donaciones
+            </a>
+            <a href="#sponsors" className="hover:text-ink transition">
+              Sponsors
+            </a>
+          </nav>
+
+          <span className="hidden md:inline-flex items-center gap-2 rounded-full bg-card border border-warm-border px-3.5 py-1.5 text-xs font-semibold text-ink-secondary shadow-2xs">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta" />
+            </span>
+            <span>Preparando algo nuevo</span>
           </span>
-          <span>Preparando algo nuevo</span>
-        </span>
+        </div>
       </header>
 
       {/* Cuerpo central editorial */}
-      <main className="relative z-10 max-w-3xl w-full mx-auto px-5 py-12 sm:py-16">
+      <main id="sorpresa" className="relative z-10 max-w-4xl w-full mx-auto px-5 py-10 sm:py-14">
         <div className="rounded-[2rem] bg-card border border-warm-border p-7 sm:p-12 shadow-xl space-y-8">
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-terracotta">
@@ -243,16 +270,74 @@ export function MaintenanceTeaser({
           </div>
         </div>
 
-        {/* Herramienta gratuita activa mientras llega el lanzamiento: Calculadora */}
-        <div className="mt-10 space-y-6">
-          <CalorieCalculator />
+        {/* Herramienta gratuita, Apoyo y Sponsors activos mientras llega el lanzamiento */}
+        <div className="mt-10 space-y-8">
+          <section id="calculadora" className="scroll-mt-20">
+            <CalorieCalculator />
+          </section>
 
-          <SupportBlock
-            config={config}
-            effectiveBcvRate={effectiveBcvRate}
-            paypalClientId={paypalClientId}
-            compact
-          />
+          <section id="apoyar" className="scroll-mt-20">
+            <SupportBlock
+              config={config}
+              effectiveBcvRate={effectiveBcvRate}
+              paypalClientId={paypalClientId}
+              compact
+            />
+          </section>
+
+          <section
+            id="sponsors"
+            aria-labelledby="maint-sponsors-heading"
+            className="scroll-mt-20 rounded-3xl bg-sand/70 border border-warm-border p-6 sm:p-8 space-y-6"
+          >
+            <div className="space-y-3">
+              <span className="text-xs font-bold uppercase tracking-widest text-terracotta">
+                Media Kit &amp; Alianzas Comerciales
+              </span>
+              <h2
+                id="maint-sponsors-heading"
+                className="font-serif text-2xl sm:text-3xl font-bold text-ink"
+              >
+                ¿Tu marca promueve bienestar real y honesto? Trabajemos juntos.
+              </h2>
+              <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+                Mi comunidad confía en <strong>MiRutaFit</strong> porque jamás
+                recomiendo productos milagro ni atajos falsos. Si tienes una
+                marca de alimentación saludable, equipamiento, ropa deportiva,
+                apps o bienestar alineada con un proceso real, conversemos.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div className="rounded-2xl bg-card border border-warm-border p-4">
+                  <Users className="w-5 h-5 text-terracotta mb-1" />
+                  <p className="font-serif text-2xl font-bold text-ink">
+                    {config.subscribersLabel}
+                  </p>
+                  <p className="text-xs text-ink-muted">
+                    Seguidores orgánicos en TikTok y comunidad
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-card border border-warm-border p-4">
+                  <TrendingUp className="w-5 h-5 text-olive mb-1" />
+                  <p className="font-serif text-2xl font-bold text-ink">
+                    100k–300k+
+                  </p>
+                  <p className="text-xs text-ink-muted">
+                    Vistas en videos destacados
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-card/90 border border-warm-border p-4 text-xs text-ink-secondary flex items-start gap-2.5">
+                  <Shield className="w-4 h-4 text-olive shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Ética de marca:</strong> Cero quemadores mágicos,
+                    tés laxantes, apuestas ni dietas extremas.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <SponsorForm sponsorsEmail={config.sponsorsEmail} />
+          </section>
         </div>
       </main>
 

@@ -59,6 +59,31 @@ export interface SponsorInquiryRecord {
   createdAt: string;
 }
 
+export interface SupportDonationRecord {
+  id: string;
+  senderName: string;
+  paymentMethod: string;
+  amountLabel: string | null;
+  reference: string | null;
+  message: string | null;
+  createdAt: string;
+}
+
+export interface GuideLeadRecord {
+  id: string;
+  email: string;
+  name: string | null;
+  createdAt: string;
+}
+
+export interface EmailBroadcastRecord {
+  id: string;
+  subject: string;
+  audience: string;
+  recipientCount: number;
+  createdAt: string;
+}
+
 interface LocalAuthCode {
   id: string;
   email: string;
@@ -93,7 +118,9 @@ interface LocalStoreShape {
   sessions: LocalSession[];
   readingProgress: LocalReadingProgress[];
   sponsorInquiries: SponsorInquiryRecord[];
-  guideLeads: { email: string; name: string | null; createdAt: string }[];
+  guideLeads: GuideLeadRecord[];
+  supportDonations: SupportDonationRecord[];
+  emailBroadcasts: EmailBroadcastRecord[];
 }
 
 const LOCAL_FILE = path.join(process.cwd(), ".local-store.json");
@@ -116,7 +143,14 @@ function readLocalStore(): LocalStoreShape {
         sessions: parsed.sessions ?? [],
         readingProgress: parsed.readingProgress ?? [],
         sponsorInquiries: parsed.sponsorInquiries ?? [],
-        guideLeads: parsed.guideLeads ?? [],
+        guideLeads: (parsed.guideLeads ?? []).map((g, idx) => ({
+          id: g.id || `lead-${idx}`,
+          email: g.email,
+          name: g.name ?? null,
+          createdAt: g.createdAt,
+        })),
+        supportDonations: parsed.supportDonations ?? [],
+        emailBroadcasts: parsed.emailBroadcasts ?? [],
       };
     }
   } catch {
@@ -132,6 +166,8 @@ function readLocalStore(): LocalStoreShape {
     readingProgress: [],
     sponsorInquiries: [],
     guideLeads: [],
+    supportDonations: [],
+    emailBroadcasts: [],
   };
 }
 
@@ -933,10 +969,150 @@ export async function saveGuideLead(
   const store = readLocalStore();
   if (!store.guideLeads.some((g) => g.email === clean)) {
     store.guideLeads.push({
+      id: crypto.randomUUID(),
       email: clean,
       name: name?.trim() || null,
       createdAt: new Date().toISOString(),
     });
     writeLocalStore(store);
   }
+}
+
+export async function listGuideLeads(): Promise<GuideLeadRecord[]> {
+  if (prisma) {
+    try {
+      const list = await prisma.guideLead.findMany({
+        orderBy: { createdAt: "desc" },
+      });
+      return list.map((g) => ({ ...g, createdAt: g.createdAt.toISOString() }));
+    } catch {
+      return [];
+    }
+  }
+  return readLocalStore().guideLeads;
+}
+
+export async function deleteGuideLead(id: string): Promise<void> {
+  if (prisma) {
+    await prisma.guideLead.delete({ where: { id } }).catch(() => {});
+    return;
+  }
+  const store = readLocalStore();
+  store.guideLeads = store.guideLeads.filter((g) => g.id !== id);
+  writeLocalStore(store);
+}
+
+export async function listBuyerEmails(): Promise<string[]> {
+  if (prisma) {
+    try {
+      const buyers = await prisma.user.findMany({
+        where: { hasBookAccess: true },
+        select: { email: true },
+      });
+      return buyers.map((b) => b.email);
+    } catch {
+      return [];
+    }
+  }
+  return readLocalStore()
+    .users.filter((u) => u.hasBookAccess)
+    .map((u) => u.email);
+}
+
+export async function createSupportDonation(input: {
+  senderName?: string;
+  paymentMethod?: string;
+  amountLabel?: string;
+  reference?: string;
+  message?: string;
+}): Promise<SupportDonationRecord> {
+  const senderName = input.senderName?.trim() || "Anónimo";
+  const paymentMethod = input.paymentMethod?.trim() || "PAGO_MOVIL";
+  const amountLabel = input.amountLabel?.trim() || null;
+  const reference = input.reference?.trim() || null;
+  const message = input.message?.trim() || null;
+
+  if (prisma) {
+    const created = await prisma.supportDonation.create({
+      data: {
+        senderName,
+        paymentMethod,
+        amountLabel,
+        reference,
+        message,
+      },
+    });
+    return { ...created, createdAt: created.createdAt.toISOString() };
+  }
+
+  const store = readLocalStore();
+  const record: SupportDonationRecord = {
+    id: crypto.randomUUID(),
+    senderName,
+    paymentMethod,
+    amountLabel,
+    reference,
+    message,
+    createdAt: new Date().toISOString(),
+  };
+  store.supportDonations.unshift(record);
+  writeLocalStore(store);
+  return record;
+}
+
+export async function listSupportDonations(): Promise<SupportDonationRecord[]> {
+  if (prisma) {
+    try {
+      const list = await prisma.supportDonation.findMany({
+        orderBy: { createdAt: "desc" },
+      });
+      return list.map((d) => ({ ...d, createdAt: d.createdAt.toISOString() }));
+    } catch {
+      return [];
+    }
+  }
+  return readLocalStore().supportDonations;
+}
+
+export async function recordEmailBroadcast(input: {
+  subject: string;
+  audience: string;
+  recipientCount: number;
+}): Promise<EmailBroadcastRecord> {
+  if (prisma) {
+    const created = await prisma.emailBroadcast.create({
+      data: {
+        subject: input.subject.trim(),
+        audience: input.audience,
+        recipientCount: input.recipientCount,
+      },
+    });
+    return { ...created, createdAt: created.createdAt.toISOString() };
+  }
+  const store = readLocalStore();
+  const rec: EmailBroadcastRecord = {
+    id: crypto.randomUUID(),
+    subject: input.subject.trim(),
+    audience: input.audience,
+    recipientCount: input.recipientCount,
+    createdAt: new Date().toISOString(),
+  };
+  store.emailBroadcasts.unshift(rec);
+  writeLocalStore(store);
+  return rec;
+}
+
+export async function listEmailBroadcasts(): Promise<EmailBroadcastRecord[]> {
+  if (prisma) {
+    try {
+      const list = await prisma.emailBroadcast.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 25,
+      });
+      return list.map((b) => ({ ...b, createdAt: b.createdAt.toISOString() }));
+    } catch {
+      return [];
+    }
+  }
+  return readLocalStore().emailBroadcasts;
 }

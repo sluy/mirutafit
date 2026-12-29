@@ -9,20 +9,92 @@ import {
   Check,
   CheckCircle2,
   CreditCard,
+  Code2,
+  Copy,
   Handshake,
+  Heart,
   ImagePlus,
   KeyRound,
   LogOut,
+  Mail,
   Plus,
   Save,
+  Send,
   Settings,
+  Sparkles,
   Trash2,
   XCircle,
 } from "lucide-react";
 import { BookChapterData, SiteConfigData } from "@/lib/default-data";
-import { OrderRecord, SponsorInquiryRecord } from "@/lib/store";
+import {
+  EmailBroadcastRecord,
+  GuideLeadRecord,
+  OrderRecord,
+  SponsorInquiryRecord,
+  SupportDonationRecord,
+} from "@/lib/store";
 
-type AdminTab = "orders" | "chapters" | "config" | "sponsors";
+type AdminTab =
+  | "orders"
+  | "chapters"
+  | "newsletter"
+  | "donations"
+  | "config"
+  | "sponsors";
+
+function buildEditorialEmailHtml(params: {
+  eyebrow: string;
+  heading: string;
+  bodyText: string;
+  ctaLabel: string;
+  ctaUrl: string;
+}): string {
+  const escape = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const paragraphs = params.bodyText
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => {
+      const formatted = escape(p).replace(
+        /\*\*([^*]+)\*\*/g,
+        "<strong>$1</strong>"
+      );
+      return `<p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 1.68; color: #4A433B; margin: 0 0 16px;">${formatted.replace(
+        /\n/g,
+        "<br/>"
+      )}</p>`;
+    })
+    .join("\n");
+
+  const ctaBlock =
+    params.ctaLabel.trim() && params.ctaUrl.trim()
+      ? `<div style="text-align: center; margin: 28px 0 18px;">
+          <a href="${escape(
+            params.ctaUrl.trim()
+          )}" style="display: inline-block; background: #B84F2E; color: #FFFFFF; font-family: sans-serif; font-weight: 700; font-size: 15px; text-decoration: none; padding: 14px 28px; border-radius: 999px;">
+            ${escape(params.ctaLabel.trim())}
+          </a>
+        </div>`
+      : "";
+
+  return `<div style="background-color: #F2EBE0; padding: 32px 16px;">
+  <div style="font-family: Georgia, 'Times New Roman', serif; max-width: 560px; margin: 0 auto; background: #FAF6F0; padding: 36px 28px; border-radius: 20px; color: #1E1B18; border: 1px solid #E4DACB;">
+    <p style="font-family: sans-serif; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #B84F2E; margin: 0 0 12px; font-weight: 700;">
+      ${escape(params.eyebrow || "MiRutaFit · Novedades")}
+    </p>
+    <h1 style="font-size: 26px; margin: 0 0 18px; line-height: 1.2; color: #1E1B18;">
+      ${escape(params.heading)}
+    </h1>
+    ${paragraphs}
+    ${ctaBlock}
+    <hr style="border: 0; border-top: 1px solid #E4DACB; margin: 26px 0 16px;" />
+    <p style="font-family: sans-serif; font-size: 12px; color: #786E63; margin: 0; line-height: 1.5;">
+      Enviado con cariño desde <strong>MiRutaFit</strong> (<a href="https://mirutafit.com" style="color: #B84F2E;">mirutafit.com</a>) · Volver a vivir, a tu ritmo.
+    </p>
+  </div>
+</div>`;
+}
 
 export function AdminLoginCard({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
@@ -126,20 +198,30 @@ export function AdminLoginCard({ googleEnabled }: { googleEnabled: boolean }) {
 }
 
 export function AdminDashboardClient({
+  adminEmail,
   initialConfig,
   effectiveBcvRate,
   bcvSource,
   initialChapters,
   initialOrders,
   inquiries,
+  donations,
+  initialSubscribers,
+  buyerEmailsCount,
+  initialBroadcasts,
   integrationsStatus,
 }: {
+  adminEmail: string;
   initialConfig: SiteConfigData;
   effectiveBcvRate: number;
   bcvSource: "live" | "manual";
   initialChapters: BookChapterData[];
   initialOrders: OrderRecord[];
   inquiries: SponsorInquiryRecord[];
+  donations: SupportDonationRecord[];
+  initialSubscribers: GuideLeadRecord[];
+  buyerEmailsCount: number;
+  initialBroadcasts: EmailBroadcastRecord[];
   integrationsStatus: {
     postgres: boolean;
     resend: boolean;
@@ -197,6 +279,51 @@ export function AdminDashboardClient({
   const [cfg, setCfg] = useState(initialConfig);
   const [configSaved, setConfigSaved] = useState(false);
   const [tgNotice, setTgNotice] = useState<string | null>(null);
+
+  // Subscribers & Newsletter state
+  const [subscribers, setSubscribers] = useState(initialSubscribers);
+  const [broadcasts, setBroadcasts] = useState(initialBroadcasts);
+  const [newSubEmail, setNewSubEmail] = useState("");
+  const [copiedAllSubs, setCopiedAllSubs] = useState(false);
+  const [editorMode, setEditorMode] = useState<"visual" | "html">("visual");
+  const [mailAudience, setMailAudience] = useState<
+    "test" | "subscribers" | "buyers" | "all"
+  >("test");
+  const [testEmailTo, setTestEmailTo] = useState(adminEmail);
+  const [mailSubject, setMailSubject] = useState(
+    "Ya abrimos las puertas de la nueva etapa de MiRutaFit"
+  );
+  const [mailEyebrow, setMailEyebrow] = useState("MiRutaFit · Comunicado personal");
+  const [mailHeading, setMailHeading] = useState(
+    "Gracias por estar aquí desde el comienzo."
+  );
+  const [mailBodyText, setMailBodyText] = useState(
+    "Hola,\n\nTe escribo personalmente porque te anotaste para enterarte de lo nuevo en **MiRutaFit**.\n\nYa está disponible el primer capítulo gratuito de mi libro **DEJAR DE ESPERAR** directamente en la web para que lo leas a tu ritmo desde el teléfono."
+  );
+  const [mailCtaLabel, setMailCtaLabel] = useState("Ir a mirutafit.com →");
+  const [mailCtaUrl, setMailCtaUrl] = useState("https://mirutafit.com");
+  const [customHtml, setCustomHtml] = useState(() =>
+    buildEditorialEmailHtml({
+      eyebrow: "MiRutaFit · Comunicado personal",
+      heading: "Gracias por estar aquí desde el comienzo.",
+      bodyText:
+        "Hola,\n\nTe escribo personalmente porque te anotaste para enterarte de lo nuevo en **MiRutaFit**.\n\nYa está disponible el primer capítulo gratuito de mi libro **DEJAR DE ESPERAR** directamente en la web.",
+      ctaLabel: "Ir a mirutafit.com →",
+      ctaUrl: "https://mirutafit.com",
+    })
+  );
+  const [mailResultNotice, setMailResultNotice] = useState<string | null>(null);
+
+  const effectiveEmailHtml =
+    editorMode === "visual"
+      ? buildEditorialEmailHtml({
+          eyebrow: mailEyebrow,
+          heading: mailHeading,
+          bodyText: mailBodyText,
+          ctaLabel: mailCtaLabel,
+          ctaUrl: mailCtaUrl,
+        })
+      : customHtml;
 
   const pendingCount = orders.filter((o) => o.status === "PENDING").length;
   const approvedRevenue = orders
@@ -599,6 +726,16 @@ export function AdminDashboardClient({
               id: "chapters" as const,
               label: `Capítulos del Libro (${chapters.length})`,
               icon: BookOpen,
+            },
+            {
+              id: "newsletter" as const,
+              label: `Correos y Boletín (${subscribers.length})`,
+              icon: Mail,
+            },
+            {
+              id: "donations" as const,
+              label: `Donaciones (${donations.length})`,
+              icon: Heart,
             },
             {
               id: "config" as const,
@@ -1458,6 +1595,517 @@ export function AdminDashboardClient({
               )}
             </div>
           </form>
+        )}
+
+        {/* TAB: DONACIONES Y MENSAJES DE APOYO */}
+        {tab === "donations" && (
+          <div className="space-y-4">
+            {donations.length === 0 ? (
+              <div className="rounded-3xl bg-card border border-warm-border p-10 text-center text-ink-secondary">
+                Aquí aparecerán todos los avisos y mensajes de cariño que te
+                envíen desde el botón de <strong>Donaciones / Apoyar</strong>{" "}
+                (además de llegarte al instante a tu bot de Telegram).
+              </div>
+            ) : (
+              donations.map((d) => (
+                <div
+                  key={d.id}
+                  className="rounded-3xl bg-card border border-warm-border p-6 space-y-2"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-serif text-lg font-bold text-ink">
+                      💛 {d.senderName}
+                    </h3>
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-semibold bg-sand px-3 py-1 rounded-full">
+                        {d.paymentMethod}
+                      </span>
+                      {d.amountLabel && (
+                        <span className="font-mono font-bold bg-olive-soft text-olive px-3 py-1 rounded-full">
+                          {d.amountLabel}
+                        </span>
+                      )}
+                      <span className="text-ink-muted">
+                        {new Date(d.createdAt).toLocaleString("es-VE")}
+                      </span>
+                    </div>
+                  </div>
+                  {d.message && (
+                    <p className="text-sm text-ink-secondary italic whitespace-pre-line">
+                      &ldquo;{d.message}&rdquo;
+                    </p>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* TAB: SUSCRIPTORES Y ENVIADOR DE BOLETINES HTML */}
+        {tab === "newsletter" && (
+          <div className="space-y-8">
+            {/* Compositor + Vista Previa en Vivo */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (
+                    mailAudience !== "test" &&
+                    !confirm(
+                      "¿Confirmas enviar este correo ahora mismo a la audiencia seleccionada?"
+                    )
+                  ) {
+                    return;
+                  }
+                  setBusyId("send-newsletter");
+                  setMailResultNotice(null);
+                  try {
+                    const res = await fetch("/api/admin/newsletter", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        audience: mailAudience,
+                        testEmail: testEmailTo,
+                        subject: mailSubject,
+                        html: effectiveEmailHtml,
+                      }),
+                    });
+                    const data = (await res.json()) as {
+                      ok?: boolean;
+                      sentCount?: number;
+                      broadcast?: EmailBroadcastRecord;
+                      error?: string;
+                    };
+                    if (!res.ok) {
+                      setMailResultNotice(`❌ ${data.error || "Error al enviar"}`);
+                    } else {
+                      setMailResultNotice(
+                        `✅ ¡Correo enviado con éxito a ${data.sentCount} destinatario(s) vía Resend!`
+                      );
+                      if (data.broadcast) {
+                        setBroadcasts((prev) => [data.broadcast!, ...prev]);
+                      }
+                    }
+                  } finally {
+                    setBusyId(null);
+                  }
+                }}
+                className="lg:col-span-7 rounded-3xl bg-card border border-warm-border p-6 space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-serif text-xl font-bold text-ink">
+                      Redactar Correo / Boletín
+                    </h2>
+                    <p className="text-xs text-ink-muted">
+                      Se envía desde tu dominio <code>@mirutafit.com</code> vía
+                      Resend (cada lector recibe su correo individual).
+                    </p>
+                  </div>
+
+                  <div className="inline-flex rounded-full border border-warm-border bg-paper p-1 text-xs font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setEditorMode("visual")}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 cursor-pointer transition ${
+                        editorMode === "visual"
+                          ? "bg-ink text-paper"
+                          : "text-ink-secondary"
+                      }`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5" /> Plantilla Bonita
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (editorMode === "visual") {
+                          setCustomHtml(effectiveEmailHtml);
+                        }
+                        setEditorMode("html");
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 cursor-pointer transition ${
+                        editorMode === "html"
+                          ? "bg-ink text-paper"
+                          : "text-ink-secondary"
+                      }`}
+                    >
+                      <Code2 className="w-3.5 h-3.5" /> HTML Libre
+                    </button>
+                  </div>
+                </div>
+
+                {/* Destinatarios */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="flex flex-col gap-1">
+                    <label
+                      htmlFor="nl-audience"
+                      className="text-xs font-semibold"
+                    >
+                      ¿A quién deseas enviarlo?
+                    </label>
+                    <select
+                      id="nl-audience"
+                      value={mailAudience}
+                      onChange={(e) =>
+                        setMailAudience(
+                          e.target.value as
+                            | "test"
+                            | "subscribers"
+                            | "buyers"
+                            | "all"
+                        )
+                      }
+                      className="rounded-xl border border-warm-border bg-paper px-3 py-2 text-sm"
+                    >
+                      <option value="test">
+                        🧪 Enviar prueba a un solo correo
+                      </option>
+                      <option value="subscribers">
+                        📬 Suscritos al feed de noticias ({subscribers.length})
+                      </option>
+                      <option value="buyers">
+                        📖 Compradores del libro ({buyerEmailsCount})
+                      </option>
+                      <option value="all">
+                        🌎 Todos (Suscritos + Compradores sin duplicar)
+                      </option>
+                    </select>
+                  </div>
+
+                  {mailAudience === "test" && (
+                    <div className="flex flex-col gap-1">
+                      <label
+                        htmlFor="nl-test-to"
+                        className="text-xs font-semibold"
+                      >
+                        Correo para recibir la prueba
+                      </label>
+                      <input
+                        id="nl-test-to"
+                        type="email"
+                        required
+                        value={testEmailTo}
+                        onChange={(e) => setTestEmailTo(e.target.value)}
+                        placeholder="tucorreo@gmail.com"
+                        className="rounded-xl border border-warm-border bg-paper px-3 py-2 text-sm"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="nl-subject" className="text-xs font-semibold">
+                    Asunto del correo (Subject)
+                  </label>
+                  <input
+                    id="nl-subject"
+                    type="text"
+                    required
+                    value={mailSubject}
+                    onChange={(e) => setMailSubject(e.target.value)}
+                    className="rounded-xl border border-warm-border bg-paper px-3.5 py-2.5 text-sm font-medium"
+                  />
+                </div>
+
+                {editorMode === "visual" ? (
+                  <div className="space-y-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="flex flex-col gap-1">
+                        <label
+                          htmlFor="nl-eyebrow"
+                          className="text-xs font-semibold"
+                        >
+                          Etiqueta superior pequeña
+                        </label>
+                        <input
+                          id="nl-eyebrow"
+                          type="text"
+                          value={mailEyebrow}
+                          onChange={(e) => setMailEyebrow(e.target.value)}
+                          className="rounded-xl border border-warm-border bg-paper px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label
+                          htmlFor="nl-heading"
+                          className="text-xs font-semibold"
+                        >
+                          Título principal dentro del correo
+                        </label>
+                        <input
+                          id="nl-heading"
+                          type="text"
+                          required
+                          value={mailHeading}
+                          onChange={(e) => setMailHeading(e.target.value)}
+                          className="rounded-xl border border-warm-border bg-paper px-3 py-2 text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <label
+                        htmlFor="nl-body"
+                        className="text-xs font-semibold"
+                      >
+                        Mensaje (separa párrafos con Enter · usa{" "}
+                        <code>**texto**</code> para negritas)
+                      </label>
+                      <textarea
+                        id="nl-body"
+                        rows={7}
+                        required
+                        value={mailBodyText}
+                        onChange={(e) => setMailBodyText(e.target.value)}
+                        className="rounded-2xl border border-warm-border bg-paper p-3.5 text-sm leading-relaxed"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="flex flex-col gap-1">
+                        <label
+                          htmlFor="nl-cta-lbl"
+                          className="text-xs font-semibold"
+                        >
+                          Texto del botón (opcional)
+                        </label>
+                        <input
+                          id="nl-cta-lbl"
+                          type="text"
+                          value={mailCtaLabel}
+                          onChange={(e) => setMailCtaLabel(e.target.value)}
+                          placeholder="Déjalo vacío si no quieres botón"
+                          className="rounded-xl border border-warm-border bg-paper px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label
+                          htmlFor="nl-cta-url"
+                          className="text-xs font-semibold"
+                        >
+                          Enlace del botón
+                        </label>
+                        <input
+                          id="nl-cta-url"
+                          type="url"
+                          value={mailCtaUrl}
+                          onChange={(e) => setMailCtaUrl(e.target.value)}
+                          className="rounded-xl border border-warm-border bg-paper px-3 py-2 text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="nl-raw-html"
+                      className="text-xs font-semibold"
+                    >
+                      Código HTML completo del correo (puedes pegar cualquier
+                      diseño HTML libre)
+                    </label>
+                    <textarea
+                      id="nl-raw-html"
+                      rows={14}
+                      required
+                      value={customHtml}
+                      onChange={(e) => setCustomHtml(e.target.value)}
+                      className="rounded-2xl border border-warm-border bg-paper p-3.5 font-mono text-xs leading-relaxed"
+                    />
+                  </div>
+                )}
+
+                {mailResultNotice && (
+                  <p className="text-sm font-semibold text-ink bg-sand/70 px-4 py-2.5 rounded-2xl">
+                    {mailResultNotice}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={busyId === "send-newsletter"}
+                  className="min-h-12 inline-flex items-center gap-2 rounded-full bg-terracotta text-white font-semibold px-7 py-3 cursor-pointer hover:bg-terracotta-dark transition disabled:opacity-50"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>
+                    {busyId === "send-newsletter"
+                      ? "Enviando vía Resend..."
+                      : mailAudience === "test"
+                      ? "Enviar correo de prueba"
+                      : "Enviar boletín a la audiencia"}
+                  </span>
+                </button>
+              </form>
+
+              {/* Vista previa en vivo */}
+              <div className="lg:col-span-5 rounded-3xl bg-card border border-warm-border p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-olive">
+                    Vista Previa del Correo en Vivo
+                  </span>
+                  <span className="text-xs text-ink-muted truncate max-w-[14rem]">
+                    {mailSubject}
+                  </span>
+                </div>
+                <iframe
+                  title="Vista previa del correo HTML"
+                  sandbox=""
+                  srcDoc={effectiveEmailHtml}
+                  className="w-full h-[30rem] rounded-2xl border border-warm-border bg-[#F2EBE0]"
+                />
+              </div>
+            </div>
+
+            {/* Lista de Correos Suscritos al Feed + Historial */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-7 rounded-3xl bg-card border border-warm-border p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-serif text-lg font-bold text-ink">
+                      Correos suscritos al feed ({subscribers.length})
+                    </h3>
+                    <p className="text-xs text-ink-muted">
+                      Personas que dejaron su correo en la portada para recibir
+                      avisos y recursos.
+                    </p>
+                  </div>
+
+                  {subscribers.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await navigator.clipboard.writeText(
+                          subscribers.map((s) => s.email).join(", ")
+                        );
+                        setCopiedAllSubs(true);
+                        setTimeout(() => setCopiedAllSubs(false), 1800);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                    >
+                      {copiedAllSubs ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-olive" /> ¡Copiados!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" /> Copiar todos
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!newSubEmail.trim()) return;
+                    const res = await fetch("/api/admin/subscribers", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ email: newSubEmail }),
+                    });
+                    if (res.ok) {
+                      const clean = newSubEmail.trim().toLowerCase();
+                      if (!subscribers.some((s) => s.email === clean)) {
+                        setSubscribers((prev) => [
+                          {
+                            id: `temp-${Date.now()}`,
+                            email: clean,
+                            name: null,
+                            createdAt: new Date().toISOString(),
+                          },
+                          ...prev,
+                        ]);
+                      }
+                      setNewSubEmail("");
+                      router.refresh();
+                    }
+                  }}
+                  className="flex gap-2"
+                >
+                  <input
+                    type="email"
+                    required
+                    placeholder="Agregar un correo manualmente..."
+                    value={newSubEmail}
+                    onChange={(e) => setNewSubEmail(e.target.value)}
+                    className="flex-1 rounded-xl border border-warm-border bg-paper px-3.5 py-2 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-ink text-paper px-4 py-2 text-xs font-semibold cursor-pointer"
+                  >
+                    + Agregar
+                  </button>
+                </form>
+
+                {subscribers.length === 0 ? (
+                  <p className="text-sm text-ink-secondary py-4">
+                    Aún no hay correos anotados en el feed.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-warm-border max-h-80 overflow-y-auto">
+                    {subscribers.map((s) => (
+                      <li
+                        key={s.id}
+                        className="py-2.5 flex items-center justify-between gap-3 text-sm"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-medium text-ink block truncate">
+                            {s.email}
+                          </span>
+                          <span className="text-[11px] text-ink-muted">
+                            {new Date(s.createdAt).toLocaleDateString("es-VE")}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await fetch(
+                              `/api/admin/subscribers?id=${encodeURIComponent(
+                                s.id
+                              )}`,
+                              { method: "DELETE" }
+                            );
+                            setSubscribers((prev) =>
+                              prev.filter((item) => item.id !== s.id)
+                            );
+                          }}
+                          aria-label={`Eliminar ${s.email}`}
+                          className="p-1.5 text-ink-muted hover:text-red-700 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="lg:col-span-5 rounded-3xl bg-card border border-warm-border p-6 space-y-3">
+                <h3 className="font-serif text-lg font-bold text-ink">
+                  Últimos boletines enviados
+                </h3>
+                {broadcasts.length === 0 ? (
+                  <p className="text-sm text-ink-secondary">
+                    Todavía no has enviado boletines manuales.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-warm-border text-sm">
+                    {broadcasts.map((b) => (
+                      <li key={b.id} className="py-2.5 space-y-0.5">
+                        <p className="font-semibold text-ink">{b.subject}</p>
+                        <p className="text-xs text-ink-muted">
+                          {b.audience} · {b.recipientCount} enviado(s) ·{" "}
+                          {new Date(b.createdAt).toLocaleString("es-VE")}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </div>
         )}
 
         {/* TAB 4: SPONSORS */}

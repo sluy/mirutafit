@@ -169,3 +169,22 @@ model GuideLead {
   name      String?
   createdAt DateTime @default(now())
 }
+
+model SupportDonation {
+  id            String   @id @default(cuid())
+  senderName    String
+  paymentMethod String
+  amountLabel   String?
+  reference     String?
+  message       String?  @db.Text
+  createdAt     DateTime @default(now())
+}
+
+model EmailBroadcast {
+  id             String   @id @default(cuid())
+  subject        String
+  audience       String
+  recipientCount Int
+  createdAt      DateTime @default(now())
+}
+

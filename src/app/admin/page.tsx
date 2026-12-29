@@ -6,8 +6,12 @@ import { isDatabaseConfigured } from "@/lib/prisma";
 import {
   getBookChapters,
   getSiteConfig,
+  listBuyerEmails,
+  listEmailBroadcasts,
+  listGuideLeads,
   listOrders,
   listSponsorInquiries,
+  listSupportDonations,
 } from "@/lib/store";
 import {
   AdminDashboardClient,
@@ -23,11 +27,24 @@ export default async function AdminPage() {
     return <AdminLoginCard googleEnabled={googleEnabled} />;
   }
 
-  const [config, chapters, orders, inquiries] = await Promise.all([
+  const [
+    config,
+    chapters,
+    orders,
+    inquiries,
+    donations,
+    subscribers,
+    buyerEmails,
+    broadcasts,
+  ] = await Promise.all([
     getSiteConfig(),
     getBookChapters({ includeUnpublished: true }),
     listOrders(),
     listSponsorInquiries(),
+    listSupportDonations(),
+    listGuideLeads(),
+    listBuyerEmails(),
+    listEmailBroadcasts(),
   ]);
 
   const { rate: effectiveBcvRate, source: bcvSource } =
@@ -35,12 +52,17 @@ export default async function AdminPage() {
 
   return (
     <AdminDashboardClient
+      adminEmail={user.email}
       initialConfig={config}
       effectiveBcvRate={effectiveBcvRate}
       bcvSource={bcvSource}
       initialChapters={chapters}
       initialOrders={orders}
       inquiries={inquiries}
+      donations={donations}
+      initialSubscribers={subscribers}
+      buyerEmailsCount={buyerEmails.length}
+      initialBroadcasts={broadcasts}
       integrationsStatus={{
         postgres: isDatabaseConfigured,
         resend: isResendConfigured(),

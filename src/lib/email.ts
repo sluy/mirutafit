@@ -111,3 +111,96 @@ export async function sendBookApprovedEmail(params: {
     `,
   });
 }
+
+export async function sendBroadcastEmails(params: {
+  recipients: string[];
+  subject: string;
+  html: string;
+}): Promise<{ sentCount: number }> {
+  const unique = Array.from(
+    new Set(params.recipients.map((e) => e.trim().toLowerCase()).filter(Boolean))
+  );
+  if (unique.length === 0) return { sentCount: 0 };
+
+  const resend = getResendClient();
+  if (!resend) {
+    console.log(
+      `[MiRutaFit Broadcast Dev] Asunto: "${params.subject}" -> ${unique.length} destinatarios:`,
+      unique
+    );
+    return { sentCount: unique.length };
+  }
+
+  const from = getFromAddress();
+  let sentCount = 0;
+
+  // Resend batch API acepta hasta 100 correos individuales por llamada (sin exponer correos en CC)
+  for (let i = 0; i < unique.length; i += 100) {
+    const chunk = unique.slice(i, i + 100);
+    await resend.batch.send(
+      chunk.map((to) => ({
+        from,
+        to,
+        subject: params.subject,
+        html: params.html,
+      }))
+    );
+    sentCount += chunk.length;
+  }
+
+  return { sentCount };
+}
+
+export async function sendNewsletterWelcomeEmail(params: {
+  to: string;
+  tiktokUrl?: string;
+  youtubeUrl?: string;
+}): Promise<void> {
+  const resend = getResendClient();
+  if (!resend) {
+    console.log(
+      `[MiRutaFit Email Dev] Correo de bienvenida al boletín para: ${params.to}`
+    );
+    return;
+  }
+
+  const tiktok = params.tiktokUrl || "https://www.tiktok.com/@mirutafit";
+  const youtube = params.youtubeUrl || "https://www.youtube.com/@MiRutaFit";
+  const appUrl = getAppUrl();
+
+  await resend.emails.send({
+    from: getFromAddress(),
+    to: params.to,
+    subject: "¡Gracias por sumarte al boletín de MiRutaFit! 🙌",
+    html: `
+      <div style="background-color: #F2EBE0; padding: 32px 16px;">
+        <div style="font-family: Georgia, 'Times New Roman', serif; max-width: 540px; margin: 0 auto; background: #FAF6F0; padding: 36px 28px; border-radius: 20px; color: #1E1B18; border: 1px solid #E4DACB;">
+          <p style="font-family: sans-serif; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #B84F2E; margin: 0 0 12px; font-weight: 700;">
+            MiRutaFit · Boletín Oficial
+          </p>
+          <h1 style="font-size: 25px; margin: 0 0 16px; line-height: 1.25;">
+            ¡Qué alegría tenerte por aquí!
+          </h1>
+          <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 1.65; color: #4A433B; margin: 0 0 16px;">
+            Gracias de corazón por suscribirte a las novedades de <strong>MiRutaFit</strong>.
+          </p>
+          <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 1.65; color: #4A433B; margin: 0 0 22px;">
+            Te prometo cero spam y cero correos de relleno: solo te escribiré por aquí cuando tenga algo que de verdad sume a tu camino — herramientas gratuitas nuevas, reflexiones importantes y el aviso en primera fila apenas abramos la sorpresa en la que llevo meses trabajando.
+          </p>
+          <div style="text-align: center; margin: 26px 0;">
+            <a href="${tiktok}" style="display: inline-block; background: #1E1B18; color: #FAF6F0; font-family: sans-serif; font-weight: 600; font-size: 14px; text-decoration: none; padding: 12px 22px; border-radius: 999px; margin: 4px;">
+              TikTok Oficial →
+            </a>
+            <a href="${youtube}" style="display: inline-block; background: #B84F2E; color: #FFFFFF; font-family: sans-serif; font-weight: 600; font-size: 14px; text-decoration: none; padding: 12px 22px; border-radius: 999px; margin: 4px;">
+              Canal de YouTube →
+            </a>
+          </div>
+          <hr style="border: 0; border-top: 1px solid #E4DACB; margin: 24px 0 14px;" />
+          <p style="font-family: sans-serif; font-size: 12px; color: #786E63; margin: 0; line-height: 1.5;">
+            Enviado con cariño desde <a href="${appUrl}" style="color: #B84F2E; text-decoration: none; font-weight: 600;">mirutafit.com</a> · Volver a vivir, a tu ritmo.
+          </p>
+        </div>
+      </div>
+    `,
+  });
+}

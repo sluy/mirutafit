@@ -1,4 +1,13 @@
 import { NextResponse } from "next/server";
+import { createSupportDonation } from "@/lib/store";
+import { escapeTelegramHtml, sendTelegramHtmlMessage } from "@/lib/telegram";
+
+const METHOD_NAMES: Record<string, string> = {
+  PAGO_MOVIL: "📱 Pago Móvil (Bs)",
+  TRANSFERENCIA_BS: "🏦 Transferencia Bancaria (Bs)",
+  BINANCE: "🟡 Binance Pay / USDT",
+  PAYPAL: "💳 PayPal",
+};
 
 export async function POST(req: Request) {
   try {
@@ -10,37 +19,38 @@ export async function POST(req: Request) {
       message?: string;
     };
 
-    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-    const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
+    const saved = await createSupportDonation({
+      senderName: body.senderName,
+      paymentMethod: body.method,
+      amountLabel: body.amountLabel,
+      reference: body.reference,
+      message: body.message,
+    });
 
-    if (token && chatId) {
-      const text = [
-        `💛 *¡Nuevo apoyo voluntario en MiRutaFit!*`,
-        ``,
-        `👤 De: *${body.senderName?.trim() || "Anónimo"}*`,
-        `💳 Vía: ${body.method || "Directo"}`,
-        body.amountLabel ? `🎁 Aporte: *${body.amountLabel.trim()}*` : null,
-        body.reference ? `🧾 Ref: \`${body.reference.trim()}\`` : null,
-        body.message?.trim() ? `\n💬 Mensaje:\n_"${body.message.trim()}"_` : null,
-      ]
-        .filter(Boolean)
-        .join("\n");
+    const prettyMethod =
+      METHOD_NAMES[saved.paymentMethod] || escapeTelegramHtml(saved.paymentMethod);
 
-      await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text,
-          parse_mode: "Markdown",
-        }),
-      }).catch(() => {});
-    }
+    const htmlLines = [
+      `💛 <b>¡Nuevo apoyo voluntario en MiRutaFit!</b>`,
+      ``,
+      `👤 De: <b>${escapeTelegramHtml(saved.senderName)}</b>`,
+      `💳 Vía: ${prettyMethod}`,
+      saved.amountLabel
+        ? `🎁 Aporte / Ref: <code>${escapeTelegramHtml(saved.amountLabel)}</code>`
+        : null,
+      saved.message
+        ? `\n💬 Mensaje:\n<i>"${escapeTelegramHtml(saved.message)}"</i>`
+        : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
 
-    return NextResponse.json({ ok: true });
+    await sendTelegramHtmlMessage(htmlLines);
+
+    return NextResponse.json({ ok: true, id: saved.id });
   } catch {
     return NextResponse.json(
-      { error: "No se pudo enviar el aviso." },
+      { error: "No se pudo registrar el mensaje de apoyo." },
       { status: 500 }
     );
   }

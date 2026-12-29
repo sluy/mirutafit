@@ -5,6 +5,7 @@ import {
   updateOrderStatus,
 } from "@/lib/store";
 import { sendBookApprovedEmail } from "@/lib/email";
+import { escapeTelegramHtml } from "@/lib/telegram";
 
 export async function POST(req: Request) {
   const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
@@ -64,8 +65,8 @@ export async function POST(req: Request) {
 
     const statusBadge =
       newStatus === "APPROVED"
-        ? `✅ *APROBADA DESDE TELEGRAM*\nAcceso enviado a \`${existing.buyerEmail}\``
-        : `❌ *ORDEN RECHAZADA*`;
+        ? `✅ <b>APROBADA DESDE TELEGRAM</b>\nAcceso enviado a <code>${escapeTelegramHtml(existing.buyerEmail)}</code>`
+        : `❌ <b>ORDEN RECHAZADA</b>`;
 
     await fetch(`https://api.telegram.org/bot${botToken}/answerCallbackQuery`, {
       method: "POST",
@@ -85,10 +86,10 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         chat_id: cq.message.chat.id,
         message_id: cq.message.message_id,
-        parse_mode: "Markdown",
-        text: `📖 Orden \`${existing.orderCode}\` · *${existing.buyerName}*\nMonto: *$${existing.amountUsd.toFixed(
+        parse_mode: "HTML",
+        text: `📖 Orden <code>${escapeTelegramHtml(existing.orderCode)}</code> · <b>${escapeTelegramHtml(existing.buyerName)}</b>\nMonto: <b>$${existing.amountUsd.toFixed(
           2
-        )}*\nRef: \`${existing.referenceNumber || "N/A"}\`\n\n${statusBadge}`,
+        )}</b>\nRef: <code>${escapeTelegramHtml(existing.referenceNumber || "N/A")}</code>\n\n${statusBadge}`,
       }),
     });
 

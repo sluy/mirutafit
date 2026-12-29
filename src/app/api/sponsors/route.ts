@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSponsorInquiry } from "@/lib/store";
+import { escapeTelegramHtml, sendTelegramHtmlMessage } from "@/lib/telegram";
 
 export async function POST(req: Request) {
   try {
@@ -30,6 +31,22 @@ export async function POST(req: Request) {
       budgetRange: body.budgetRange,
       message: body.message,
     });
+
+    const htmlText = [
+      `🤝 <b>¡Nueva propuesta de Sponsor en MiRutaFit!</b>`,
+      ``,
+      `🏢 Marca: <b>${escapeTelegramHtml(inquiry.brandName)}</b>`,
+      `👤 Contacto: ${escapeTelegramHtml(inquiry.contactName)}`,
+      `✉️ Correo: <code>${escapeTelegramHtml(inquiry.email)}</code>`,
+      inquiry.budgetRange
+        ? `📋 Tipo: ${escapeTelegramHtml(inquiry.budgetRange)}`
+        : null,
+      `\n💬 Mensaje:\n${escapeTelegramHtml(inquiry.message)}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    await sendTelegramHtmlMessage(htmlText);
 
     return NextResponse.json({ ok: true, id: inquiry.id });
   } catch {
