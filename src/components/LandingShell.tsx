@@ -197,9 +197,6 @@ export function LandingShell({
             <a href="#libro" className="hover:text-ink transition">
               El Libro
             </a>
-            <a href="#herramientas" className="hover:text-ink transition">
-              Calculadora
-            </a>
             <a href="#comunidad" className="hover:text-ink transition">
               Redes
             </a>
@@ -208,6 +205,9 @@ export function LandingShell({
             </a>
             <a href="#sponsors" className="hover:text-ink transition">
               Sponsors
+            </a>
+            <a href="#calculadora" className="hover:text-ink transition">
+              Tus Calorías
             </a>
           </nav>
 
@@ -617,31 +617,12 @@ export function LandingShell({
           </div>
         </section>
 
-        {/* HERRAMIENTA GRATUITA: CALCULADORA */}
-        <section
-          id="herramientas"
-          className="bg-sand/55 border-y border-warm-border py-16 sm:py-24"
-        >
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
-            <div className="text-center space-y-3">
-              <span className="text-xs font-bold uppercase tracking-widest text-olive">
-                Herramienta Abierta · Uso Orientativo
-              </span>
-              <h2 className="heading-section font-bold text-ink">
-                Conoce tu gasto calórico diario sin caer en extremos
-              </h2>
-              <p className="text-base text-ink-secondary max-w-xl mx-auto">
-                Una referencia práctica para entender cuánta energía usa tu
-                cuerpo hoy, sin inventar dietas locas ni recortes absurdos.
-              </p>
-            </div>
-
-            <CalorieCalculator onOpenBook={() => setCheckoutOpen(true)} />
-          </div>
-        </section>
-
         {/* COMUNIDAD Y REDES SOCIALES */}
-        <section id="comunidad" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-22 space-y-10">
+        <section
+          id="comunidad"
+          className="bg-sand/55 border-y border-warm-border py-16 sm:py-22"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-xl">
               <span className="text-xs font-bold uppercase tracking-widest text-terracotta">
@@ -737,10 +718,11 @@ export function LandingShell({
               </a>
             )}
           </div>
+          </div>
         </section>
 
         {/* APOYO VOLUNTARIO / DONACIONES */}
-        <section id="apoyar" className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-22">
+        <section id="apoyar" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-22">
           <SupportBlock
             config={config}
             effectiveBcvRate={effectiveBcvRate}
@@ -751,7 +733,7 @@ export function LandingShell({
         {/* SPONSORS & MEDIA KIT */}
         <section
           id="sponsors"
-          className="bg-sand/70 border-t border-warm-border py-16 sm:py-24"
+          className="bg-sand/70 border-y border-warm-border py-16 sm:py-24"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-5">
@@ -802,6 +784,29 @@ export function LandingShell({
             <div className="lg:col-span-7">
               <SponsorForm sponsorsEmail={config.sponsorsEmail} />
             </div>
+          </div>
+        </section>
+
+        {/* HERRAMIENTA GRATUITA AL FINAL: TUS CALORÍAS E IMC */}
+        <section
+          id="calculadora"
+          className="py-16 sm:py-24"
+        >
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
+            <div className="text-center space-y-3">
+              <span className="text-xs font-bold uppercase tracking-widest text-olive">
+                Herramienta Gratuita · Calorías e IMC
+              </span>
+              <h2 className="heading-section font-bold text-ink">
+                Conoce tus calorías diarias e IMC sin caer en extremos
+              </h2>
+              <p className="text-base text-ink-secondary max-w-xl mx-auto">
+                Una referencia práctica para entender cuánta energía usa tu
+                cuerpo hoy, sin inventar dietas locas ni recortes absurdos.
+              </p>
+            </div>
+
+            <CalorieCalculator onOpenBook={() => setCheckoutOpen(true)} />
           </div>
         </section>
       </main>

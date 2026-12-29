@@ -288,7 +288,7 @@ export function AdminDashboardClient({
   const [editorMode, setEditorMode] = useState<"visual" | "html">("visual");
   const [mailAudience, setMailAudience] = useState<
     "test" | "subscribers" | "buyers" | "all"
-  >("test");
+  >(() => (initialSubscribers.length > 0 ? "subscribers" : "test"));
   const [testEmailTo, setTestEmailTo] = useState(adminEmail);
   const [mailSubject, setMailSubject] = useState(
     "Ya abrimos las puertas de la nueva etapa de MiRutaFit"
@@ -1736,7 +1736,9 @@ export function AdminDashboardClient({
                       setMailResultNotice(`❌ ${data.error || "Error al enviar"}`);
                     } else {
                       setMailResultNotice(
-                        `✅ ¡Correo enviado con éxito a ${data.sentCount} destinatario(s) vía Resend!`
+                        mailAudience === "test"
+                          ? `✅ ¡Correo de prueba enviado únicamente a ${testEmailTo} vía Resend! (Para enviarlo a todos los anotados, elige "Suscritos al feed" arriba).`
+                          : `✅ ¡Boletín enviado con éxito a ${data.sentCount} destinatario(s) vía Resend!`
                       );
                       if (data.broadcast) {
                         setBroadcasts((prev) => [data.broadcast!, ...prev]);
@@ -1987,8 +1989,12 @@ export function AdminDashboardClient({
                     {busyId === "send-newsletter"
                       ? "Enviando vía Resend..."
                       : mailAudience === "test"
-                      ? "Enviar correo de prueba"
-                      : "Enviar boletín a la audiencia"}
+                      ? `Enviar prueba solo a ${testEmailTo || "este correo"}`
+                      : mailAudience === "subscribers"
+                      ? `Enviar boletín a ${subscribers.length} suscrito(s) del feed`
+                      : mailAudience === "buyers"
+                      ? `Enviar boletín a ${buyerEmailsCount} comprador(es)`
+                      : "Enviar boletín a toda la audiencia"}
                   </span>
                 </button>
               </form>

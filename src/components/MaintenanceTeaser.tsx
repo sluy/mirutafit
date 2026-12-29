@@ -111,9 +111,6 @@ export function MaintenanceTeaser({
             <a href="#sorpresa" className="hidden sm:inline hover:text-ink transition">
               Redes
             </a>
-            <a href="#calculadora" className="hover:text-ink transition">
-              Calculadora
-            </a>
             <a
               href="#apoyar"
               className="text-terracotta hover:text-terracotta-dark transition"
@@ -122,6 +119,9 @@ export function MaintenanceTeaser({
             </a>
             <a href="#sponsors" className="hover:text-ink transition">
               Sponsors
+            </a>
+            <a href="#calculadora" className="hover:text-ink transition">
+              Tus Calorías
             </a>
           </nav>
 
@@ -270,12 +270,8 @@ export function MaintenanceTeaser({
           </div>
         </div>
 
-        {/* Herramienta gratuita, Apoyo y Sponsors activos mientras llega el lanzamiento */}
+        {/* Apoyo, Sponsors y Calculadora gratuita al final mientras llega el lanzamiento */}
         <div className="mt-10 space-y-8">
-          <section id="calculadora" className="scroll-mt-20">
-            <CalorieCalculator />
-          </section>
-
           <section id="apoyar" className="scroll-mt-20">
             <SupportBlock
               config={config}
@@ -337,6 +333,10 @@ export function MaintenanceTeaser({
             </div>
 
             <SponsorForm sponsorsEmail={config.sponsorsEmail} />
+          </section>
+
+          <section id="calculadora" className="scroll-mt-20">
+            <CalorieCalculator />
           </section>
         </div>
       </main>

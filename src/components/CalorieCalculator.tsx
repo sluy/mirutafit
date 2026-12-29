@@ -40,6 +40,7 @@ export function CalorieCalculator({
     gentleDeficit: number;
     steadyDeficit: number;
     proteinGrams: number;
+    bmi: number;
   } | null>(null);
 
   function handleCalculate(e: React.FormEvent<HTMLFormElement>) {
@@ -51,13 +52,15 @@ export function CalorieCalculator({
 
     if (!a || !w || !h || !factor) return;
 
-    // Ecuación Mifflin-St Jeor
+    // Ecuación Mifflin-St Jeor + IMC orientativo
     const base = 10 * w + 6.25 * h - 5 * a + (sex === "male" ? 5 : -161);
     const bmr = Math.round(base);
     const tdee = Math.round(base * factor);
     const gentleDeficit = Math.max(1200, Math.round(tdee - 350));
     const steadyDeficit = Math.max(1200, Math.round(tdee - 500));
     const proteinGrams = Math.round(w * 1.6);
+    const heightM = h / 100;
+    const bmi = Number((w / (heightM * heightM)).toFixed(1));
 
     setResult({
       bmr,
@@ -65,6 +68,7 @@ export function CalorieCalculator({
       gentleDeficit,
       steadyDeficit,
       proteinGrams,
+      bmi,
     });
   }
 
@@ -76,10 +80,10 @@ export function CalorieCalculator({
         </span>
         <div>
           <span className="text-xs font-semibold uppercase tracking-widest text-terracotta">
-            Herramienta Gratuita
+            Herramienta Gratuita · Calorías e IMC
           </span>
           <h3 className="font-serif text-xl sm:text-2xl font-semibold text-ink">
-            Calculadora de Gasto Calórico Real
+            Calcula tus Calorías Diarias e IMC
           </h3>
         </div>
       </div>
@@ -218,7 +222,7 @@ export function CalorieCalculator({
           type="submit"
           className="w-full min-h-12 rounded-full bg-ink text-paper font-semibold px-6 py-3 hover:bg-ink/90 transition cursor-pointer"
         >
-          Calcular mi gasto diario
+          Calcular mis calorías e IMC
         </button>
       </form>
 
@@ -228,31 +232,47 @@ export function CalorieCalculator({
           aria-live="polite"
           className="mt-6 pt-6 border-t border-warm-border space-y-4"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-2xl bg-paper p-4 border border-warm-border">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 <Flame className="w-4 h-4 text-terracotta" aria-hidden="true" />
-                Gasto total diario (Mantenimiento)
+                Gasto diario (Mantenimiento)
               </div>
               <p className="font-serif text-2xl sm:text-3xl font-bold text-ink mt-1">
                 {result.tdee.toLocaleString("es-VE")} kcal
               </p>
               <p className="text-xs text-ink-muted mt-1">
-                Metabolismo en reposo: {result.bmr.toLocaleString("es-VE")} kcal/día
+                En reposo: {result.bmr.toLocaleString("es-VE")} kcal/día
               </p>
             </div>
 
             <div className="rounded-2xl bg-olive-soft/80 p-4 border border-olive/25">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-olive">
                 <Compass className="w-4 h-4" aria-hidden="true" />
-                Rango sostenible MiRutaFit
+                Déficit amable MiRutaFit
               </div>
               <p className="font-serif text-2xl sm:text-3xl font-bold text-olive mt-1">
                 {result.steadyDeficit.toLocaleString("es-VE")} –{" "}
                 {result.gentleDeficit.toLocaleString("es-VE")} kcal
               </p>
               <p className="text-xs text-ink-secondary mt-1">
-                Déficit amable (~350–500 kcal menos) · Proteína orientativa: ~{result.proteinGrams}g
+                ~350–500 kcal menos · Proteína: ~{result.proteinGrams}g
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-paper p-4 border border-warm-border">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                <Calculator className="w-4 h-4 text-terracotta" aria-hidden="true" />
+                IMC orientativo
+              </div>
+              <p className="font-serif text-2xl sm:text-3xl font-bold text-ink mt-1">
+                {result.bmi.toLocaleString("es-VE", {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+              </p>
+              <p className="text-xs text-ink-muted mt-1">
+                Relación peso/estatura (solo referencial, no mide músculo)
               </p>
             </div>
           </div>
