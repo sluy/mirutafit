@@ -73,6 +73,9 @@ export interface GuideLeadRecord {
   id: string;
   email: string;
   name: string | null;
+  contact: string | null;
+  source: string;
+  calcSummary: string | null;
   createdAt: string;
 }
 
@@ -147,6 +150,9 @@ function readLocalStore(): LocalStoreShape {
           id: g.id || `lead-${idx}`,
           email: g.email,
           name: g.name ?? null,
+          contact: g.contact ?? null,
+          source: g.source || "lista_vip",
+          calcSummary: g.calcSummary ?? null,
           createdAt: g.createdAt,
         })),
         supportDonations: parsed.supportDonations ?? [],
@@ -953,25 +959,54 @@ export async function listSponsorInquiries(): Promise<SponsorInquiryRecord[]> {
   return readLocalStore().sponsorInquiries;
 }
 
-export async function saveGuideLead(
-  email: string,
-  name?: string | null
-): Promise<void> {
-  const clean = email.trim().toLowerCase();
+export async function saveGuideLead(input: {
+  email: string;
+  name?: string | null;
+  contact?: string | null;
+  source?: string;
+  calcSummary?: string | null;
+}): Promise<void> {
+  const clean = input.email.trim().toLowerCase();
+  const cleanName = input.name?.trim() || null;
+  const cleanContact = input.contact?.trim() || null;
+  const cleanSource = input.source?.trim() || "lista_vip";
+  const cleanSummary = input.calcSummary?.trim() || null;
+
   if (prisma) {
     await prisma.guideLead.upsert({
       where: { email: clean },
-      update: { name: name?.trim() || undefined },
-      create: { email: clean, name: name?.trim() || null },
+      update: {
+        ...(cleanName ? { name: cleanName } : {}),
+        ...(cleanContact ? { contact: cleanContact } : {}),
+        ...(input.source ? { source: cleanSource } : {}),
+        ...(cleanSummary ? { calcSummary: cleanSummary } : {}),
+      },
+      create: {
+        email: clean,
+        name: cleanName,
+        contact: cleanContact,
+        source: cleanSource,
+        calcSummary: cleanSummary,
+      },
     });
     return;
   }
   const store = readLocalStore();
-  if (!store.guideLeads.some((g) => g.email === clean)) {
-    store.guideLeads.push({
+  const existing = store.guideLeads.find((g) => g.email === clean);
+  if (existing) {
+    if (cleanName) existing.name = cleanName;
+    if (cleanContact) existing.contact = cleanContact;
+    if (input.source) existing.source = cleanSource;
+    if (cleanSummary) existing.calcSummary = cleanSummary;
+    writeLocalStore(store);
+  } else {
+    store.guideLeads.unshift({
       id: crypto.randomUUID(),
       email: clean,
-      name: name?.trim() || null,
+      name: cleanName,
+      contact: cleanContact,
+      source: cleanSource,
+      calcSummary: cleanSummary,
       createdAt: new Date().toISOString(),
     });
     writeLocalStore(store);
@@ -984,7 +1019,15 @@ export async function listGuideLeads(): Promise<GuideLeadRecord[]> {
       const list = await prisma.guideLead.findMany({
         orderBy: { createdAt: "desc" },
       });
-      return list.map((g) => ({ ...g, createdAt: g.createdAt.toISOString() }));
+      return list.map((g) => ({
+        id: g.id,
+        email: g.email,
+        name: g.name,
+        contact: g.contact,
+        source: g.source,
+        calcSummary: g.calcSummary,
+        createdAt: g.createdAt.toISOString(),
+      }));
     } catch {
       return [];
     }

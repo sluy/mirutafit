@@ -168,10 +168,14 @@ model SponsorInquiry {
 }
 
 model GuideLead {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  email       String   @unique
+  name        String?
+  contact     String?
+  source      String   @default("lista_vip")
+  calcSummary String?
+  updatedAt   DateTime @default(now()) @updatedAt
+  createdAt   DateTime @default(now())
 }
 
 model SupportDonation {

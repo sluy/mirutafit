@@ -12,7 +12,6 @@ import {
   Code2,
   Copy,
   Handshake,
-  Heart,
   ImagePlus,
   KeyRound,
   LogOut,
@@ -729,13 +728,8 @@ export function AdminDashboardClient({
             },
             {
               id: "newsletter" as const,
-              label: `Correos y Boletín (${subscribers.length})`,
+              label: `Leads y Boletín (${subscribers.length})`,
               icon: Mail,
-            },
-            {
-              id: "donations" as const,
-              label: `Donaciones (${donations.length})`,
-              icon: Heart,
             },
             {
               id: "config" as const,
@@ -2024,36 +2018,72 @@ export function AdminDashboardClient({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="font-serif text-lg font-bold text-ink">
-                      Correos suscritos al feed ({subscribers.length})
+                      Leads capturados: Lista VIP + Calculadora ({subscribers.length})
                     </h3>
                     <p className="text-xs text-ink-muted">
-                      Personas que dejaron su correo en la portada para recibir
-                      avisos y recursos.
+                      Contactos registrados en PostgreSQL desde la Lista VIP
+                      Fundadora y la Calculadora de Calorías/IMC.
                     </p>
                   </div>
 
                   {subscribers.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await navigator.clipboard.writeText(
-                          subscribers.map((s) => s.email).join(", ")
-                        );
-                        setCopiedAllSubs(true);
-                        setTimeout(() => setCopiedAllSubs(false), 1800);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
-                    >
-                      {copiedAllSubs ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-olive" /> ¡Copiados!
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" /> Copiar todos
-                        </>
-                      )}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(
+                            subscribers.map((s) => s.email).join(", ")
+                          );
+                          setCopiedAllSubs(true);
+                          setTimeout(() => setCopiedAllSubs(false), 1800);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                      >
+                        {copiedAllSubs ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-olive" /> ¡Copiados!
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" /> Copiar correos
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const header =
+                            "email,whatsapp_o_telegram,origen,resumen_calculadora,fecha\n";
+                          const rows = subscribers
+                            .map((s) =>
+                              [
+                                s.email,
+                                s.contact || "",
+                                s.source || "lista_vip",
+                                (s.calcSummary || "").replace(/,/g, " "),
+                                s.createdAt,
+                              ]
+                                .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+                                .join(",")
+                            )
+                            .join("\n");
+                          const blob = new Blob([header + rows], {
+                            type: "text/csv;charset=utf-8;",
+                          });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = `leads-mirutafit-${new Date()
+                            .toISOString()
+                            .slice(0, 10)}.csv`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-warm-border bg-paper px-3.5 py-1.5 text-xs font-semibold cursor-pointer hover:bg-sand/60"
+                      >
+                        Exportar CSV
+                      </button>
+                    </div>
                   )}
                 </div>
 
@@ -2074,6 +2104,9 @@ export function AdminDashboardClient({
                             id: `temp-${Date.now()}`,
                             email: clean,
                             name: null,
+                            contact: null,
+                            source: "admin",
+                            calcSummary: null,
                             createdAt: new Date().toISOString(),
                           },
                           ...prev,
@@ -2106,18 +2139,43 @@ export function AdminDashboardClient({
                     Aún no hay correos anotados en el feed.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-warm-border max-h-80 overflow-y-auto">
+                  <ul className="divide-y divide-warm-border max-h-96 overflow-y-auto">
                     {subscribers.map((s) => (
                       <li
                         key={s.id}
-                        className="py-2.5 flex items-center justify-between gap-3 text-sm"
+                        className="py-3 flex items-start justify-between gap-3 text-sm"
                       >
-                        <div className="min-w-0">
-                          <span className="font-medium text-ink block truncate">
-                            {s.email}
-                          </span>
-                          <span className="text-[11px] text-ink-muted">
-                            {new Date(s.createdAt).toLocaleDateString("es-VE")}
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-ink truncate">
+                              {s.email}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                s.source === "calculadora"
+                                  ? "bg-olive-soft text-olive"
+                                  : "bg-sand text-ink-secondary"
+                              }`}
+                            >
+                              {s.source === "calculadora"
+                                ? "Calculadora"
+                                : s.source === "admin"
+                                ? "Manual"
+                                : "Lista VIP"}
+                            </span>
+                            {s.contact && (
+                              <span className="text-xs font-medium text-terracotta bg-terracotta/10 px-2 py-0.5 rounded-full">
+                                📲 {s.contact}
+                              </span>
+                            )}
+                          </div>
+                          {s.calcSummary && (
+                            <p className="text-xs text-ink-secondary">
+                              {s.calcSummary}
+                            </p>
+                          )}
+                          <span className="text-[11px] text-ink-muted block">
+                            {new Date(s.createdAt).toLocaleString("es-VE")}
                           </span>
                         </div>
                         <button
@@ -2134,7 +2192,7 @@ export function AdminDashboardClient({
                             );
                           }}
                           aria-label={`Eliminar ${s.email}`}
-                          className="p-1.5 text-ink-muted hover:text-red-700 cursor-pointer"
+                          className="p-1.5 text-ink-muted hover:text-red-700 cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

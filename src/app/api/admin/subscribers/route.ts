@@ -9,12 +9,21 @@ export async function POST(req: Request) {
   }
 
   try {
-    const body = (await req.json()) as { email?: string; name?: string };
+    const body = (await req.json()) as {
+      email?: string;
+      name?: string;
+      contact?: string;
+    };
     const email = body.email?.trim().toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Correo inválido." }, { status: 400 });
     }
-    await saveGuideLead(email, body.name);
+    await saveGuideLead({
+      email,
+      name: body.name,
+      contact: body.contact,
+      source: "admin",
+    });
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

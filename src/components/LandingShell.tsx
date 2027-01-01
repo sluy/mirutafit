@@ -25,7 +25,6 @@ import { BookChapterData, SiteConfigData } from "@/lib/default-data";
 import { UserRecord } from "@/lib/store";
 import { CalorieCalculator } from "./CalorieCalculator";
 import { SponsorForm } from "./SponsorForm";
-import { SupportBlock } from "./SupportBlock";
 import { LoginModal } from "./LoginModal";
 import { CheckoutModal } from "./CheckoutModal";
 
@@ -200,9 +199,6 @@ export function LandingShell({
             <a href="#comunidad" className="hover:text-ink transition">
               Redes
             </a>
-            <a href="#apoyar" className="hover:text-ink transition">
-              Apoyar
-            </a>
             <a href="#sponsors" className="hover:text-ink transition">
               Sponsors
             </a>
@@ -259,18 +255,18 @@ export function LandingShell({
 
               <div className="prose-editorial space-y-3 text-base sm:text-lg text-ink-secondary">
                 <p>
-                  En mi peor momento llegué a pesar <strong>198 kilos</strong> y
-                  hasta perdí la movilidad para caminar con normalidad. Viví
-                  atrapado en un vaivén agotador: perdía peso, lo volvía a ganar
-                  y todo iba a peor. Hasta que aprendí la verdad que casi nadie
-                  te enseña:{" "}
+                  En mi punto más difícil llegué a quedarme sin aire a los cien
+                  pasos y a perder la movilidad para caminar con normalidad.
+                  Viví atrapado en un vaivén agotador: perdía peso, lo volvía a
+                  ganar y todo iba a peor. Hasta que aprendí la verdad que casi
+                  nadie te enseña:{" "}
                   <strong>
                     esperar condiciones perfectas —o querer cambiar a los
                     golpes— siempre te devuelve al punto cero
                   </strong>
-                  . Desde febrero llevo más de 40 kg menos a mi propio ritmo, y
-                  en este libro plasmé con todo el cariño lo que por fin me
-                  llevó a recuperar mi vida.
+                  . Hoy llevo <strong>más de 40 kg menos</strong> construyendo
+                  hábitos reales y disciplina mental, y en este libro plasmé
+                  exactamente lo que me permitió recuperar mi vida.
                 </p>
               </div>
 
@@ -721,19 +717,10 @@ export function LandingShell({
           </div>
         </section>
 
-        {/* APOYO VOLUNTARIO / DONACIONES */}
-        <section id="apoyar" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-22">
-          <SupportBlock
-            config={config}
-            effectiveBcvRate={effectiveBcvRate}
-            paypalClientId={paypalClientId}
-          />
-        </section>
-
         {/* SPONSORS & MEDIA KIT */}
         <section
           id="sponsors"
-          className="bg-sand/70 border-y border-warm-border py-16 sm:py-24"
+          className="py-16 sm:py-24"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-5">
@@ -790,7 +777,7 @@ export function LandingShell({
         {/* HERRAMIENTA GRATUITA AL FINAL: TUS CALORÍAS E IMC */}
         <section
           id="calculadora"
-          className="py-16 sm:py-24"
+          className="bg-sand/65 border-t border-warm-border py-16 sm:py-24"
         >
           <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
             <div className="text-center space-y-3">
@@ -814,12 +801,15 @@ export function LandingShell({
       {/* FOOTER */}
       <footer className="bg-[#1E1B18] text-[#D8CFC3] py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="space-y-1.5 max-w-md">
-            <p className="font-serif text-xl font-bold text-white">MiRutaFit</p>
+          <div className="space-y-1.5 max-w-lg">
+            <p className="font-serif text-xl font-bold text-white">
+              MiRutaFit · Hábitos, Disciplina, Pasos y Accountability
+            </p>
             <p className="text-xs text-[#A89E91] leading-relaxed">
-              Contenido educativo y motivacional basado en mi experiencia
-              personal perdiendo +40 kg. No sustituye el consejo médico ni
-              nutricional profesional.
+              Aviso legal: Contenido estrictamente educativo y motivacional
+              basado en experiencia personal (+40 kg menos). Cero prescripción
+              médica: no sustituye diagnóstico, tratamiento ni supervisión de un
+              médico o nutricionista ante patologías.
             </p>
           </div>
 
