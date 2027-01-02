@@ -169,20 +169,20 @@ export function CalorieCalculator({
   }
 
   const cardShell = isDark
-    ? "rounded-[2rem] bg-[#181614]/95 border border-white/12 p-6 sm:p-9 shadow-2xl text-[#F7F3ED] backdrop-blur-md"
-    : "rounded-3xl bg-card border border-warm-border p-6 sm:p-8 shadow-sm text-ink";
+    ? "rounded-3xl sm:rounded-[2rem] bg-[#181614]/95 border border-white/12 p-5 sm:p-9 shadow-2xl text-[#F7F3ED] backdrop-blur-md"
+    : "rounded-3xl bg-card border border-warm-border p-5 sm:p-8 shadow-sm text-ink";
 
   const labelTone = isDark ? "text-[#EFE8DD]" : "text-ink";
   const mutedTone = isDark ? "text-[#A79D91]" : "text-ink-secondary";
   const inputSurface = isDark
-    ? "min-h-12 rounded-xl border border-[#332E29] bg-[#100F0E] px-3.5 py-2.5 text-[#FAF6F0]"
-    : "min-h-12 rounded-xl border border-warm-border bg-paper px-3.5 py-2.5 text-ink";
+    ? "w-full max-w-full min-h-12 rounded-xl border border-[#332E29] bg-[#100F0E] px-3.5 py-2.5 text-[#FAF6F0]"
+    : "w-full max-w-full min-h-12 rounded-xl border border-warm-border bg-paper px-3.5 py-2.5 text-ink";
 
   return (
     <div className={cardShell}>
-      <div className="flex items-center gap-3.5 mb-4">
+      <div className="flex items-start sm:items-center gap-3 mb-4">
         <span
-          className={`inline-flex items-center justify-center w-12 h-12 rounded-2xl ${
+          className={`shrink-0 inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-2xl ${
             isDark
               ? "bg-[#E0631A]/18 border border-[#F47C2C]/35 text-[#F47C2C]"
               : "bg-terracotta/12 text-terracotta"
@@ -190,13 +190,13 @@ export function CalorieCalculator({
         >
           <Calculator className="w-5 h-5" aria-hidden="true" />
         </span>
-        <div>
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#F47C2C]">
-            Diagnóstico Gratuito · Calorías, Pasos e IMC
+        <div className="min-w-0">
+          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[#F47C2C] block">
+            Diagnóstico Gratuito · Calorías e IMC
           </span>
           <h3
             id="calc-heading"
-            className={`font-serif text-xl sm:text-2xl font-bold ${
+            className={`font-serif text-lg sm:text-2xl font-bold leading-snug ${
               isDark ? "text-white" : "text-ink"
             }`}
           >
@@ -353,7 +353,7 @@ export function CalorieCalculator({
 
         <button
           type="submit"
-          className="w-full min-h-13 rounded-full bg-gradient-to-r from-[#E0631A] to-[#F47C2C] hover:from-[#C95412] hover:to-[#E0631A] text-white font-bold px-6 py-3.5 shadow-[0_8px_28px_rgba(224,99,26,0.32)] transition cursor-pointer"
+          className="w-full min-h-12 sm:min-h-13 rounded-full bg-gradient-to-r from-[#E0631A] to-[#F47C2C] hover:from-[#C95412] hover:to-[#E0631A] text-white font-bold px-5 py-3 text-sm sm:text-base shadow-[0_8px_28px_rgba(224,99,26,0.32)] transition cursor-pointer"
         >
           Calcular mis calorías, pasos e IMC
         </button>
@@ -368,7 +368,7 @@ export function CalorieCalculator({
             isDark ? "border-white/12" : "border-warm-border"
           }`}
         >
-          <div className="rounded-2xl bg-[#110F0E] border border-[#F47C2C]/40 text-[#FAF6F0] p-6 sm:p-7 space-y-5 shadow-[0_0_40px_rgba(224,99,26,0.14)]">
+          <div className="rounded-2xl bg-[#110F0E] border border-[#F47C2C]/40 text-[#FAF6F0] p-5 sm:p-7 space-y-5 shadow-[0_0_40px_rgba(224,99,26,0.14)]">
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#F47C2C]">
                 <Lock className="w-3.5 h-3.5" aria-hidden="true" />
@@ -514,7 +514,7 @@ export function CalorieCalculator({
                 Gasto diario (Mantenimiento)
               </div>
               <p
-                className={`font-serif text-2xl sm:text-3xl font-bold mt-1 ${
+                className={`font-serif text-xl sm:text-3xl font-bold mt-1 ${
                   isDark ? "text-white" : "text-ink"
                 }`}
               >
@@ -541,7 +541,7 @@ export function CalorieCalculator({
                 Déficit sostenible MiRutaFit
               </div>
               <p
-                className={`font-serif text-2xl sm:text-3xl font-bold mt-1 ${
+                className={`font-serif text-xl sm:text-3xl font-bold mt-1 ${
                   isDark ? "text-[#B6F2B9]" : "text-olive"
                 }`}
               >

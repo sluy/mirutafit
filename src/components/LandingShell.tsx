@@ -15,6 +15,7 @@ import {
   LockOpen,
   LogIn,
   LogOut,
+  Menu,
   Mountain,
   Shield,
   ShieldCheck,
@@ -22,6 +23,7 @@ import {
   TrendingUp,
   Users,
   Video,
+  X,
 } from "lucide-react";
 import { BookChapterData, SiteConfigData } from "@/lib/default-data";
 import { UserRecord } from "@/lib/store";
@@ -89,6 +91,7 @@ export function LandingShell({
   const router = useRouter();
   const [loginOpen, setLoginOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const igUrl =
     config.instagramUrl?.trim() || "https://www.instagram.com/mirutafit.oficial";
@@ -193,18 +196,22 @@ export function LandingShell({
         </div>
       )}
 
-      {/* NAVBAR STICKY OSCURO TOPOGRÁFICO */}
-      <header className="sticky top-0 z-40 bg-[#0F0E0D]/88 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-3">
-          <a href="#inicio" className="flex items-center gap-2.5 group">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E0631A] to-[#B8470B] text-white inline-flex items-center justify-center shadow-[0_0_18px_rgba(224,99,26,0.38)]">
+      {/* NAVBAR STICKY OSCURO TOPOGRÁFICO (XS-SAFE SIN QUEBRAR LÍNEAS) */}
+      <header className="sticky top-0 z-40 bg-[#0F0E0D]/92 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 min-h-14 sm:min-h-18 py-2 flex items-center justify-between gap-2.5">
+          <a
+            href="#inicio"
+            onClick={() => setMobileNavOpen(false)}
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0 group"
+          >
+            <span className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-[#E0631A] to-[#B8470B] text-white inline-flex items-center justify-center shadow-[0_0_18px_rgba(224,99,26,0.38)]">
               <Mountain className="w-4 h-4" aria-hidden="true" />
             </span>
             <div>
-              <span className="font-sans font-black italic text-base sm:text-lg tracking-wider text-white block leading-none">
+              <span className="whitespace-nowrap font-sans font-black italic text-base sm:text-lg tracking-wider text-white block leading-none">
                 MI RUTA <span className="text-[#F47C2C]">FIT</span>
               </span>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-[#B8AEA2] block mt-1">
+              <span className="hidden sm:block whitespace-nowrap text-[10px] uppercase tracking-[0.18em] text-[#B8AEA2] mt-1">
                 {config.brandTagline || "Empieza con lo que tienes"}
               </span>
             </div>
@@ -216,44 +223,44 @@ export function LandingShell({
           >
             <a
               href="#historia"
-              className="rounded-full border border-transparent px-3.5 py-1.5 hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 hover:text-white transition"
             >
               Mi Historia
             </a>
             <a
               href="#libro"
-              className="rounded-full border border-transparent px-3.5 py-1.5 hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 hover:text-white transition"
             >
               El Libro
             </a>
             <a
               href="#comunidad"
-              className="rounded-full border border-transparent px-3.5 py-1.5 hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 hover:text-white transition"
             >
               Redes
             </a>
             <a
               href="#sponsors"
-              className="rounded-full border border-transparent px-3.5 py-1.5 hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 hover:text-white transition"
             >
               Sponsors
             </a>
             <a
               href="#calculadora"
-              className="rounded-full border border-transparent px-3.5 py-1.5 text-[#F47C2C] hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 text-[#F47C2C] hover:text-white transition"
             >
               Tus Calorías
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             {currentUser ? (
               <Link
                 href={hasAccess ? continueHref : "/leer"}
-                className="min-h-10 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition"
+                className="whitespace-nowrap min-h-9 sm:min-h-10 inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/15 bg-white/8 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition"
               >
                 <BookOpen
-                  className="w-4 h-4 text-[#F47C2C]"
+                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F47C2C] shrink-0"
                   aria-hidden="true"
                 />
                 <span>{hasAccess ? "Mi Libro" : "Lector"}</span>
@@ -262,10 +269,10 @@ export function LandingShell({
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="min-h-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition cursor-pointer"
+                className="hidden sm:inline-flex whitespace-nowrap min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition cursor-pointer"
               >
                 <LogIn
-                  className="w-3.5 h-3.5 text-[#F47C2C]"
+                  className="w-3.5 h-3.5 text-[#F47C2C] shrink-0"
                   aria-hidden="true"
                 />
                 <span>Ya compré</span>
@@ -276,13 +283,65 @@ export function LandingShell({
               <button
                 type="button"
                 onClick={() => setCheckoutOpen(true)}
-                className="min-h-10 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#E0631A] to-[#F47C2C] text-white px-4 py-2 text-xs sm:text-sm font-bold shadow-[0_4px_20px_rgba(224,99,26,0.35)] hover:opacity-95 transition cursor-pointer"
+                className="whitespace-nowrap min-h-9 sm:min-h-10 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#E0631A] to-[#F47C2C] text-white px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-bold shadow-[0_4px_20px_rgba(224,99,26,0.35)] hover:opacity-95 transition cursor-pointer"
               >
                 <span>Libro · ${config.bookPriceUsd.toFixed(2)}</span>
               </button>
             )}
+
+            <button
+              type="button"
+              aria-expanded={mobileNavOpen}
+              aria-controls="mrf-full-mobile-nav"
+              aria-label={
+                mobileNavOpen ? "Cerrar menú" : "Abrir menú de secciones"
+              }
+              onClick={() => setMobileNavOpen((v) => !v)}
+              className="md:hidden w-9 h-9 shrink-0 rounded-xl border border-white/14 bg-white/6 text-white inline-flex items-center justify-center cursor-pointer"
+            >
+              {mobileNavOpen ? (
+                <X className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Menu className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
+
+        {mobileNavOpen && (
+          <nav
+            id="mrf-full-mobile-nav"
+            aria-label="Menú móvil"
+            className="md:hidden border-t border-white/10 bg-[#141210]/98 px-4 py-3 space-y-1"
+          >
+            {FULL_LANDING_STAGES.map((st) => (
+              <a
+                key={st.id}
+                href={`#${st.id}`}
+                onClick={() => setMobileNavOpen(false)}
+                className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#E8DFD3] hover:bg-white/8"
+              >
+                <span>{st.label}</span>
+                <span className="text-xs font-mono text-[#F47C2C]">
+                  {st.num}
+                </span>
+              </a>
+            ))}
+            {!currentUser && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  setLoginOpen(true);
+                }}
+                className="w-full text-start flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#FFA063] hover:bg-white/8 cursor-pointer"
+              >
+                <LogIn className="w-4 h-4 shrink-0" />
+                <span>Ya compré el libro (Entrar)</span>
+              </button>
+            )}
+          </nav>
+        )}
       </header>
 
       {/* RIEL FLOTANTE DE ETAPAS (01 — 06) */}
@@ -309,10 +368,10 @@ export function LandingShell({
 
           <div className="relative z-10 max-w-6xl w-full mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="flex flex-col items-start gap-3">
-                <MiRutaFitCrest className="w-48 sm:w-60 h-auto -ms-2" />
-                <span className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#E0631A]/15 border border-[#F47C2C]/40 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#FFA063]">
-                  <span>+40 kg perdidos en proceso real</span>
+              <div className="flex flex-col items-start gap-2.5">
+                <MiRutaFitCrest className="w-44 sm:w-60 h-auto -ms-1" />
+                <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#E0631A]/15 border border-[#F47C2C]/40 px-3 sm:px-3.5 py-1 text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-[#FFA063]">
+                  <span>+40 kg menos</span>
                   <span aria-hidden="true">·</span>
                   <span>Mentalidad &amp; Hábitos</span>
                 </span>
@@ -855,19 +914,19 @@ export function LandingShell({
                 bienestar alineada con un proceso real, conversemos.
               </p>
 
-              <div className="grid grid-cols-2 gap-3.5 pt-1">
-                <div className="rounded-2xl bg-[#161412] text-white p-5 shadow-md">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 pt-1">
+                <div className="rounded-2xl bg-[#161412] text-white p-4 sm:p-5 shadow-md">
                   <Users className="w-5 h-5 text-[#F47C2C] mb-1.5" />
-                  <p className="font-serif text-2xl sm:text-3xl font-bold">
+                  <p className="font-serif text-xl sm:text-3xl font-bold">
                     {config.subscribersLabel}
                   </p>
                   <p className="text-xs text-[#B5AAA0] mt-0.5">
                     Seguidores orgánicos y comunidad activa
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#161412] text-white p-5 shadow-md">
+                <div className="rounded-2xl bg-[#161412] text-white p-4 sm:p-5 shadow-md">
                   <TrendingUp className="w-5 h-5 text-[#8AE08E] mb-1.5" />
-                  <p className="font-serif text-2xl sm:text-3xl font-bold">
+                  <p className="font-serif text-xl sm:text-3xl font-bold">
                     100k–300k+
                   </p>
                   <p className="text-xs text-[#B5AAA0] mt-0.5">

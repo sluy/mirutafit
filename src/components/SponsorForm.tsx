@@ -65,13 +65,13 @@ export function SponsorForm({ sponsorsEmail }: { sponsorsEmail: string }) {
     <form
       onSubmit={handleSubmit}
       aria-labelledby="sponsor-form-heading"
-      className="rounded-3xl bg-card border border-warm-border p-6 sm:p-8 shadow-sm space-y-4"
+      className="rounded-3xl bg-card border border-warm-border p-5 sm:p-8 shadow-sm space-y-4"
     >
       <div className="flex items-center gap-2.5">
-        <Handshake className="w-5 h-5 text-terracotta" aria-hidden="true" />
+        <Handshake className="w-5 h-5 text-terracotta shrink-0" aria-hidden="true" />
         <h3
           id="sponsor-form-heading"
-          className="font-serif text-xl font-semibold text-ink"
+          className="font-serif text-lg sm:text-xl font-semibold text-ink"
         >
           Contacto directo para Marcas &amp; Sponsors
         </h3>
@@ -143,7 +143,7 @@ export function SponsorForm({ sponsorsEmail }: { sponsorsEmail: string }) {
             name="budgetRange"
             value={budgetRange}
             onChange={(e) => setBudgetRange(e.target.value)}
-            className="rounded-xl border border-warm-border bg-paper px-3.5 py-2.5 text-ink"
+            className="w-full max-w-full rounded-xl border border-warm-border bg-paper px-3.5 py-2.5 text-ink"
           >
             <option value="Campaña puntual (TikTok / YouTube)">
               Mención o integración en TikTok / YouTube
@@ -196,7 +196,7 @@ export function SponsorForm({ sponsorsEmail }: { sponsorsEmail: string }) {
         <button
           type="submit"
           disabled={loading}
-          className="min-h-12 rounded-full bg-terracotta text-white font-semibold px-7 py-3 hover:bg-terracotta-dark transition cursor-pointer disabled:opacity-60"
+          className="w-full sm:w-auto min-h-12 rounded-full bg-terracotta text-white font-semibold px-7 py-3 hover:bg-terracotta-dark transition cursor-pointer disabled:opacity-60"
         >
           {loading ? "Enviando..." : "Enviar propuesta comercial"}
         </button>

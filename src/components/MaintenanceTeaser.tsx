@@ -12,12 +12,14 @@ import {
   Flame,
   Footprints,
   Lock,
+  Menu,
   Mountain,
   Shield,
   ShieldCheck,
   TrendingUp,
   Users,
   Video,
+  X,
 } from "lucide-react";
 import { SiteConfigData } from "@/lib/default-data";
 import { CalorieCalculator } from "./CalorieCalculator";
@@ -51,6 +53,7 @@ export function MaintenanceTeaser({
   const [contact, setContact] = useState("");
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const igUrl =
     config.instagramUrl?.trim() || "https://www.instagram.com/mirutafit.oficial";
@@ -108,70 +111,127 @@ export function MaintenanceTeaser({
         </div>
       )}
 
-      {/* NAVBAR STICKY OSCURO CRISTAL INSPIRADO EN EL BANNER */}
-      <header className="sticky top-0 z-40 bg-[#0F0E0D]/88 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <a href="#inicio" className="flex items-center gap-2.5 group">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E0631A] to-[#B8470B] text-white inline-flex items-center justify-center shadow-[0_0_18px_rgba(224,99,26,0.38)]">
+      {/* NAVBAR STICKY OSCURO CRISTAL (ADAPTADO A XS 320px+ SIN ROMPER LÍNEAS) */}
+      <header className="sticky top-0 z-40 bg-[#0F0E0D]/92 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-6xl w-full mx-auto px-3.5 sm:px-6 min-h-14 sm:min-h-16 py-2 flex items-center justify-between gap-2.5">
+          <a
+            href="#inicio"
+            onClick={() => setMobileNavOpen(false)}
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0 group"
+          >
+            <span className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-[#E0631A] to-[#B8470B] text-white inline-flex items-center justify-center shadow-[0_0_18px_rgba(224,99,26,0.38)]">
               <Mountain className="w-4 h-4" aria-hidden="true" />
             </span>
             <div>
-              <span className="font-sans font-black italic text-base sm:text-lg tracking-wider text-white block leading-none">
+              <span className="whitespace-nowrap font-sans font-black italic text-base sm:text-lg tracking-wider text-white block leading-none">
                 MI RUTA <span className="text-[#F47C2C]">FIT</span>
               </span>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-[#B8AEA2] block mt-1">
+              <span className="hidden sm:block whitespace-nowrap text-[10px] uppercase tracking-[0.18em] text-[#B8AEA2] mt-1">
                 Empieza con lo que tienes
               </span>
             </div>
           </a>
 
+          {/* Navegación inline solo desde md (tablet/PC) donde cabe en 1 línea limpia */}
           <nav
             aria-label="Navegación de etapas"
-            className="scrollspy-nav flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-semibold text-[#C9BFB2]"
+            className="scrollspy-nav hidden md:flex items-center gap-1.5 text-sm font-semibold text-[#C9BFB2]"
           >
             <a
               href="#inicio"
-              className="hidden md:inline-block rounded-full border border-transparent px-3 py-1.5 hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3 py-1.5 hover:text-white transition"
             >
               Inicio
             </a>
             <a
               href="#metodo"
-              className="hidden sm:inline-block rounded-full border border-transparent px-3 py-1.5 hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3 py-1.5 hover:text-white transition"
             >
               El Método
             </a>
             <a
               href="#fundadores"
-              className="rounded-full border border-transparent px-2.5 sm:px-3 py-1.5 hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3 py-1.5 hover:text-white transition"
             >
               Lista VIP
             </a>
             <a
               href="#sponsors"
-              className="rounded-full border border-transparent px-2.5 sm:px-3 py-1.5 hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3 py-1.5 hover:text-white transition"
             >
               Sponsors
             </a>
             <a
               href="#calculadora"
-              className="rounded-full border border-transparent px-2.5 sm:px-3 py-1.5 text-[#F47C2C] hover:text-white transition"
+              className="whitespace-nowrap rounded-full border border-transparent px-3 py-1.5 text-[#F47C2C] hover:text-white transition"
             >
               Tus Calorías
             </a>
           </nav>
 
-          <a
-            href="#fundadores"
-            className="hidden lg:inline-flex items-center gap-2 rounded-full bg-white/6 border border-[#F47C2C]/40 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#E0631A]/20 transition"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F47C2C] opacity-80" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F47C2C]" />
-            </span>
-            <span>Cupos Fundadores</span>
-          </a>
+          {/* Acciones derecha: CTA escritorio + controles compactos móvil XS */}
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href="#fundadores"
+              className="hidden lg:inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-white/6 border border-[#F47C2C]/40 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#E0631A]/20 transition"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F47C2C] opacity-80" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F47C2C]" />
+              </span>
+              <span>Cupos Fundadores</span>
+            </a>
+
+            {/* Acceso directo compacto + botón Menú en móviles (< md) */}
+            <a
+              href="#calculadora"
+              onClick={() => setMobileNavOpen(false)}
+              className="md:hidden whitespace-nowrap rounded-full bg-[#E0631A]/18 border border-[#F47C2C]/45 px-3 py-1.5 text-xs font-bold text-[#FFA063]"
+            >
+              Tus Calorías
+            </a>
+
+            <button
+              type="button"
+              aria-expanded={mobileNavOpen}
+              aria-controls="mrf-mobile-nav"
+              aria-label={
+                mobileNavOpen ? "Cerrar menú de etapas" : "Abrir menú de etapas"
+              }
+              onClick={() => setMobileNavOpen((v) => !v)}
+              className="md:hidden w-9 h-9 shrink-0 rounded-xl border border-white/14 bg-white/6 text-white inline-flex items-center justify-center cursor-pointer"
+            >
+              {mobileNavOpen ? (
+                <X className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Menu className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
+
+        {/* Panel desplegable móvil para ir a cualquiera de las 5 etapas en 1 toque */}
+        {mobileNavOpen && (
+          <nav
+            id="mrf-mobile-nav"
+            aria-label="Menú móvil de etapas"
+            className="md:hidden border-t border-white/10 bg-[#141210]/98 px-4 py-3 space-y-1"
+          >
+            {PRELAUNCH_STAGES.map((st) => (
+              <a
+                key={st.id}
+                href={`#${st.id}`}
+                onClick={() => setMobileNavOpen(false)}
+                className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#E8DFD3] hover:bg-white/8"
+              >
+                <span>{st.label}</span>
+                <span className="text-xs font-mono text-[#F47C2C]">
+                  {st.num}
+                </span>
+              </a>
+            ))}
+          </nav>
+        )}
       </header>
 
       {/* RIEL FLOTANTE DE ETAPAS (01 — 05) */}
@@ -184,32 +244,32 @@ export function MaintenanceTeaser({
         <section
           id="inicio"
           tabIndex={-1}
-          className="relative min-h-[calc(100dvh-4rem)] flex flex-col justify-between overflow-clip bg-[#0F0E0D] bg-tech-grid-dark px-4 sm:px-6 py-10 sm:py-14"
+          className="relative min-h-[calc(100dvh-3.5rem)] sm:min-h-[calc(100dvh-4rem)] flex flex-col justify-between overflow-clip bg-[#0F0E0D] bg-tech-grid-dark px-4 sm:px-6 py-7 sm:py-14"
         >
           {/* Resplandores cobre de las esquinas idénticos al banner */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -end-24 w-[32rem] h-[32rem] rounded-full bg-[radial-gradient(circle,rgba(224,99,26,0.30)_0%,rgba(224,99,26,0.08)_45%,transparent_72%)] blur-2xl"
+            className="pointer-events-none absolute -top-24 -end-24 w-[24rem] sm:w-[32rem] h-[24rem] sm:h-[32rem] rounded-full bg-[radial-gradient(circle,rgba(224,99,26,0.30)_0%,rgba(224,99,26,0.08)_45%,transparent_72%)] blur-2xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -start-24 w-[30rem] h-[30rem] rounded-full bg-[radial-gradient(circle,rgba(224,99,26,0.22)_0%,rgba(224,99,26,0.05)_50%,transparent_75%)] blur-2xl"
+            className="pointer-events-none absolute -bottom-28 -start-24 w-[22rem] sm:w-[30rem] h-[22rem] sm:h-[30rem] rounded-full bg-[radial-gradient(circle,rgba(224,99,26,0.22)_0%,rgba(224,99,26,0.05)_50%,transparent_75%)] blur-2xl"
           />
           <TopographicBackdrop tone="dark" />
 
-          <div className="relative z-10 max-w-5xl w-full mx-auto my-auto py-6 text-center space-y-7">
+          <div className="relative z-10 max-w-5xl w-full mx-auto my-auto py-3 sm:py-6 text-center space-y-5 sm:space-y-7">
             {/* Emblema del sendero + mancuerna + montaña del banner */}
-            <div className="flex flex-col items-center gap-2">
-              <MiRutaFitCrest className="w-56 sm:w-72 h-auto" />
-              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.28em] text-[#D7CEC2]">
+            <div className="flex flex-col items-center gap-1.5 sm:gap-2">
+              <MiRutaFitCrest className="w-44 sm:w-72 h-auto" />
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#D7CEC2]">
                 Empieza con lo que tienes
               </p>
             </div>
 
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full bg-[#E0631A]/15 border border-[#F47C2C]/40 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.15em] text-[#FFA063]">
-              <span>+40 kg perdidos en proceso real</span>
+            <div className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#E0631A]/15 border border-[#F47C2C]/40 px-3.5 sm:px-4 py-1 sm:py-1.5 text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.15em] text-[#FFA063]">
+              <span>+40 kg menos</span>
               <span aria-hidden="true">·</span>
-              <span>Mentalidad &amp; Hábitos</span>
+              <span>Mentalidad &amp; Hábitos Reales</span>
             </div>
 
             <h1 className="heading-hero font-bold text-white max-w-4xl mx-auto">
@@ -218,52 +278,52 @@ export function MaintenanceTeaser({
               construyes hábitos que sobreviven a un mal día.
             </h1>
 
-            <p className="text-base sm:text-xl text-[#CFC6BA] leading-relaxed max-w-2xl mx-auto">
+            <p className="text-sm sm:text-xl text-[#CFC6BA] leading-relaxed max-w-2xl mx-auto">
               Pasé de quedarme sin aire a los cien pasos y abandonar cada lunes,
               a perder <strong className="text-white">más de 40 kg</strong> sin
               fórmulas mágicas, sin gimnasios de lujo y sin dietas extremas.
               Cuando trabajas lo mental, la constancia deja de ser un castigo.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1 sm:pt-2">
               <a
                 href="#fundadores"
-                className="w-full sm:w-auto min-h-13 inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#E0631A] to-[#F47C2C] hover:from-[#C95412] hover:to-[#E0631A] text-white font-bold px-8 py-3.5 text-base shadow-[0_10px_34px_rgba(224,99,26,0.38)] transition"
+                className="w-full sm:w-auto min-h-12 sm:min-h-13 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#E0631A] to-[#F47C2C] hover:from-[#C95412] hover:to-[#E0631A] text-white font-bold px-6 sm:px-8 py-3 sm:py-3.5 text-sm sm:text-base shadow-[0_10px_34px_rgba(224,99,26,0.38)] transition"
               >
                 <span>Entrar a la Lista VIP Fundadora</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
               <a
                 href="#calculadora"
-                className="w-full sm:w-auto min-h-13 inline-flex items-center justify-center gap-2 rounded-full bg-white/6 border border-white/16 hover:border-[#F47C2C]/60 hover:bg-white/10 text-white font-semibold px-7 py-3.5 text-base transition"
+                className="w-full sm:w-auto min-h-12 sm:min-h-13 inline-flex items-center justify-center gap-2 rounded-full bg-white/6 border border-white/16 hover:border-[#F47C2C]/60 hover:bg-white/10 text-white font-semibold px-6 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base transition"
               >
                 <span>Calcular mis Calorías e IMC gratis</span>
               </a>
             </div>
 
             {/* Franja rápida de autoridad */}
-            <div className="pt-4 grid grid-cols-3 max-w-xl mx-auto gap-3 sm:gap-6 border-t border-white/10">
+            <div className="pt-4 grid grid-cols-3 max-w-xl mx-auto gap-2 sm:gap-6 border-t border-white/10">
               <div>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#F47C2C]">
+                <p className="font-serif text-xl sm:text-3xl font-bold text-[#F47C2C]">
                   +40 kg
                 </p>
-                <p className="text-[11px] sm:text-xs text-[#ABA093]">
+                <p className="text-[10.5px] sm:text-xs text-[#ABA093]">
                   Menos a ritmo real
                 </p>
               </div>
               <div>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-white">
+                <p className="font-serif text-xl sm:text-3xl font-bold text-white">
                   {config.subscribersLabel}
                 </p>
-                <p className="text-[11px] sm:text-xs text-[#ABA093]">
+                <p className="text-[10.5px] sm:text-xs text-[#ABA093]">
                   Comunidad activa
                 </p>
               </div>
               <div>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-white">
+                <p className="font-serif text-xl sm:text-3xl font-bold text-white">
                   100%
                 </p>
-                <p className="text-[11px] sm:text-xs text-[#ABA093]">
+                <p className="text-[10.5px] sm:text-xs text-[#ABA093]">
                   Hábitos sin atajos
                 </p>
               </div>
@@ -287,7 +347,7 @@ export function MaintenanceTeaser({
         <section
           id="metodo"
           tabIndex={-1}
-          className="relative min-h-dvh flex items-center overflow-clip bg-[#F5F0E8] bg-tech-grid-light text-[#181614] px-4 sm:px-6 py-20 border-y border-[#DFD5C5]"
+          className="relative min-h-dvh flex items-center overflow-clip bg-[#F5F0E8] bg-tech-grid-light text-[#181614] px-4 sm:px-6 py-14 sm:py-20 border-y border-[#DFD5C5]"
         >
           <TopographicBackdrop tone="light" />
 
@@ -401,18 +461,18 @@ export function MaintenanceTeaser({
         <section
           id="fundadores"
           tabIndex={-1}
-          className="relative min-h-dvh flex items-center overflow-clip bg-[#13110F] bg-tech-grid-dark text-[#FAF6F0] px-4 sm:px-6 py-20"
+          className="relative min-h-dvh flex items-center overflow-clip bg-[#13110F] bg-tech-grid-dark text-[#FAF6F0] px-4 sm:px-6 py-14 sm:py-20"
         >
           {/* Resplandor central tipo fogata / cumbre al amanecer */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[48rem] h-[34rem] rounded-full bg-[radial-gradient(circle,rgba(224,99,26,0.24)_0%,rgba(224,99,26,0.06)_52%,transparent_75%)] blur-3xl"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[28rem] sm:w-[48rem] h-[24rem] sm:h-[34rem] rounded-full bg-[radial-gradient(circle,rgba(224,99,26,0.24)_0%,rgba(224,99,26,0.06)_52%,transparent_75%)] blur-3xl"
           />
           <TopographicBackdrop tone="dark" />
 
-          <div className="relative z-10 max-w-5xl w-full mx-auto space-y-10">
+          <div className="relative z-10 max-w-5xl w-full mx-auto space-y-8 sm:space-y-10">
             {/* Bóveda Lista VIP Fundadora */}
-            <div className="rounded-[2.2rem] bg-[#1A1715]/92 border border-[#F47C2C]/35 p-7 sm:p-12 shadow-[0_20px_70px_rgba(0,0,0,0.55)] backdrop-blur-md space-y-7">
+            <div className="rounded-3xl sm:rounded-[2.2rem] bg-[#1A1715]/92 border border-[#F47C2C]/35 p-5 sm:p-12 shadow-[0_20px_70px_rgba(0,0,0,0.55)] backdrop-blur-md space-y-6 sm:space-y-7">
               <div className="space-y-3 max-w-3xl">
                 <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#F47C2C]">
                   <Lock className="w-4 h-4" aria-hidden="true" />
@@ -538,15 +598,15 @@ export function MaintenanceTeaser({
                   rel="noopener noreferrer"
                   className="group rounded-2xl bg-[#1A1715] border border-white/10 hover:border-[#F47C2C]/60 p-5 transition flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <span className="w-11 h-11 rounded-xl bg-[#E0631A]/15 text-[#F47C2C] inline-flex items-center justify-center">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-[#E0631A]/15 text-[#F47C2C] inline-flex items-center justify-center">
                       <Video className="w-5 h-5" aria-hidden="true" />
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[11px] uppercase tracking-wider text-[#A89E92] block">
                         TikTok · {config.subscribersLabel}
                       </span>
-                      <span className="font-serif text-lg font-bold text-white block">
+                      <span className="font-serif text-base sm:text-lg font-bold text-white block truncate">
                         @mirutafit
                       </span>
                     </div>
@@ -563,15 +623,15 @@ export function MaintenanceTeaser({
                   rel="noopener noreferrer"
                   className="group rounded-2xl bg-[#1A1715] border border-white/10 hover:border-[#F47C2C]/60 p-5 transition flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <span className="w-11 h-11 rounded-xl bg-[#E0631A]/15 text-[#F47C2C] inline-flex items-center justify-center">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-[#E0631A]/15 text-[#F47C2C] inline-flex items-center justify-center">
                       <Flame className="w-5 h-5" aria-hidden="true" />
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[11px] uppercase tracking-wider text-[#A89E92] block">
                         YouTube Oficial
                       </span>
-                      <span className="font-serif text-lg font-bold text-white block">
+                      <span className="font-serif text-base sm:text-lg font-bold text-white block truncate">
                         /MiRutaFit
                       </span>
                     </div>
@@ -588,15 +648,15 @@ export function MaintenanceTeaser({
                   rel="noopener noreferrer"
                   className="group rounded-2xl bg-[#1A1715] border border-white/10 hover:border-[#F47C2C]/60 p-5 transition flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <span className="w-11 h-11 rounded-xl bg-[#E0631A]/15 text-[#F47C2C] inline-flex items-center justify-center">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-[#E0631A]/15 text-[#F47C2C] inline-flex items-center justify-center">
                       <InstagramGlyph className="w-5 h-5" />
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[11px] uppercase tracking-wider text-[#A89E92] block">
                         Instagram Oficial
                       </span>
-                      <span className="font-serif text-lg font-bold text-white block">
+                      <span className="font-serif text-base sm:text-lg font-bold text-white block truncate">
                         @mirutafit.oficial
                       </span>
                     </div>
@@ -618,7 +678,7 @@ export function MaintenanceTeaser({
           id="sponsors"
           tabIndex={-1}
           aria-labelledby="maint-sponsors-heading"
-          className="relative min-h-dvh flex items-center overflow-clip bg-[#EBE3D6] bg-tech-grid-light text-[#181614] px-4 sm:px-6 py-20 border-y border-[#D8CEBE]"
+          className="relative min-h-dvh flex items-center overflow-clip bg-[#EBE3D6] bg-tech-grid-light text-[#181614] px-4 sm:px-6 py-14 sm:py-20 border-y border-[#D8CEBE]"
         >
           <div className="relative z-10 max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-5 space-y-5">
@@ -639,19 +699,19 @@ export function MaintenanceTeaser({
                 hidratación, calzado deportivo y bienestar que sumen valor real.
               </p>
 
-              <div className="grid grid-cols-2 gap-3.5 pt-1">
-                <div className="rounded-2xl bg-[#161412] text-white p-5 shadow-md">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 pt-1">
+                <div className="rounded-2xl bg-[#161412] text-white p-4 sm:p-5 shadow-md">
                   <Users className="w-5 h-5 text-[#F47C2C] mb-1.5" />
-                  <p className="font-serif text-2xl sm:text-3xl font-bold">
+                  <p className="font-serif text-xl sm:text-3xl font-bold">
                     {config.subscribersLabel}
                   </p>
                   <p className="text-xs text-[#B5AAA0] mt-0.5">
                     Seguidores orgánicos y comunidad fiel
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#161412] text-white p-5 shadow-md">
+                <div className="rounded-2xl bg-[#161412] text-white p-4 sm:p-5 shadow-md">
                   <TrendingUp className="w-5 h-5 text-[#8AE08E] mb-1.5" />
-                  <p className="font-serif text-2xl sm:text-3xl font-bold">
+                  <p className="font-serif text-xl sm:text-3xl font-bold">
                     100k–300k+
                   </p>
                   <p className="text-xs text-[#B5AAA0] mt-0.5">
@@ -684,7 +744,7 @@ export function MaintenanceTeaser({
         <section
           id="calculadora"
           tabIndex={-1}
-          className="relative min-h-dvh flex flex-col justify-between overflow-clip bg-[#0F0E0D] bg-tech-grid-dark text-[#FAF6F0] pt-20"
+          className="relative min-h-dvh flex flex-col justify-between overflow-clip bg-[#0F0E0D] bg-tech-grid-dark text-[#FAF6F0] pt-14 sm:pt-20"
         >
           <div
             aria-hidden="true"

@@ -40,6 +40,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -50,6 +51,7 @@ body {
   text-align: start;
   accent-color: var(--brand-color);
   overflow-wrap: break-word;
+  overflow-x: clip;
 }
 
 /* Subtle technical coordinate grid inspired by the YouTube/TikTok banner */
@@ -91,19 +93,19 @@ body {
   transform: scale(1.08);
 }
 
-/* Fluid editorial typography following WCAG 200% resize rules (max <= 2.5x min) */
+/* Fluid editorial typography calibrated for XS (320px-390px) up to desktop (WCAG max <= 2.5x min) */
 .heading-hero {
   font-family: var(--font-fraunces), Georgia, serif;
-  font-size: clamp(2.15rem, 1.45rem + 3.2vw, 4.2rem);
-  line-height: 1.06;
+  font-size: clamp(1.68rem, 1.12rem + 2.8vw, 3.95rem);
+  line-height: 1.1;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 .heading-section {
   font-family: var(--font-fraunces), Georgia, serif;
-  font-size: clamp(1.8rem, 1.32rem + 2vw, 2.95rem);
-  line-height: 1.13;
+  font-size: clamp(1.5rem, 1.12rem + 1.9vw, 2.85rem);
+  line-height: 1.15;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
