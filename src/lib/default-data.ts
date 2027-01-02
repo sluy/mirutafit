@@ -49,7 +49,7 @@ export interface BookChapterData {
 export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   id: "main",
   maintenanceMode: true,
-  brandTagline: "Volver a vivir, a tu ritmo",
+  brandTagline: "Empieza con lo que tienes",
   allowPdfDownload: false,
   enablePagoMovil: true,
   enableTransferencia: true,
@@ -75,8 +75,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   binanceUsdtAddress: "USDT Red TRC20 / Binance Pay ID",
   youtubeUrl: "https://www.youtube.com/@MiRutaFit",
   tiktokUrl: "https://www.tiktok.com/@mirutafit",
-  instagramUrl: "",
-  subscribersLabel: "+27.000",
+  instagramUrl: "https://www.instagram.com/mirutafit.oficial",
+  subscribersLabel: "+27.6K",
   sponsorsEmail: "hola@mirutafit.com",
 };
 

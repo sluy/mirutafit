@@ -1,17 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --bg-paper: #faf6f0;
-  --bg-sand: #f1eae0;
+  --bg-paper: #f5f0e8;
+  --bg-sand: #ebe3d6;
   --bg-card: #fffdf9;
-  --ink-primary: #1e1b18;
-  --ink-secondary: #574f46;
-  --ink-muted: #786e63;
-  --brand-color: #b84f2e;
-  --brand-hover: #9c3f22;
-  --olive-color: #3e593c;
-  --olive-soft: #e7efe5;
-  --border-warm: #e4dacb;
+  --bg-obsidian: #0f0e0d;
+  --bg-carbon: #171513;
+  --ink-primary: #181614;
+  --ink-secondary: #524b43;
+  --ink-muted: #756b60;
+  --brand-color: #e0631a;
+  --brand-hover: #c25110;
+  --brand-bright: #f47c2c;
+  --olive-color: #3a5a38;
+  --olive-soft: #e5efe3;
+  --border-warm: #dfd5c5;
   color-scheme: light;
 }
 
@@ -19,11 +22,14 @@
   --color-paper: var(--bg-paper);
   --color-sand: var(--bg-sand);
   --color-card: var(--bg-card);
+  --color-obsidian: var(--bg-obsidian);
+  --color-carbon: var(--bg-carbon);
   --color-ink: var(--ink-primary);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
   --color-terracotta: var(--brand-color);
   --color-terracotta-dark: var(--brand-hover);
+  --color-copper-bright: var(--brand-bright);
   --color-olive: var(--olive-color);
   --color-olive-soft: var(--olive-soft);
   --color-warm-border: var(--border-warm);
@@ -46,19 +52,58 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Subtle technical coordinate grid inspired by the YouTube/TikTok banner */
+.bg-tech-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.bg-tech-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(24, 22, 20, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 22, 20, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Scrollspy active styling (synced via aria-current + native :target-current progressive rule) */
+.scrollspy-nav {
+  scroll-target-group: auto;
+}
+
+.scrollspy-nav a[aria-current="true"],
+.scrollspy-nav a.target-current {
+  color: #ffffff;
+  background-color: rgba(224, 99, 26, 0.22);
+  border-color: rgba(244, 124, 44, 0.55);
+}
+
+.scrollspy-rail {
+  scroll-target-group: auto;
+}
+
+.scrollspy-rail a[aria-current="true"],
+.scrollspy-rail a.target-current {
+  color: #f47c2c;
+  border-color: #f47c2c;
+  background-color: rgba(224, 99, 26, 0.18);
+  transform: scale(1.08);
+}
+
 /* Fluid editorial typography following WCAG 200% resize rules (max <= 2.5x min) */
 .heading-hero {
   font-family: var(--font-fraunces), Georgia, serif;
-  font-size: clamp(2.1rem, 1.4rem + 3.2vw, 4.1rem);
-  line-height: 1.08;
+  font-size: clamp(2.15rem, 1.45rem + 3.2vw, 4.2rem);
+  line-height: 1.06;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 .heading-section {
   font-family: var(--font-fraunces), Georgia, serif;
-  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.85rem);
-  line-height: 1.15;
+  font-size: clamp(1.8rem, 1.32rem + 2vw, 2.95rem);
+  line-height: 1.13;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -75,8 +120,8 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(30, 27, 24, 0.58);
-  backdrop-filter: blur(4px);
+  background-color: rgba(15, 14, 13, 0.72);
+  backdrop-filter: blur(5px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -102,7 +147,7 @@ select:focus-visible,
 textarea:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2.5px solid var(--brand-color);
+  outline: 2.5px solid var(--brand-bright);
   outline-offset: 2px;
 }
 
@@ -110,12 +155,11 @@ a:focus-visible {
 input:user-invalid,
 textarea:user-invalid,
 select:user-invalid {
-  border-color: #c93b2b;
-  background-color: #fff6f5;
+  border-color: #e0523c;
 }
 
 /* Progressive enhancement fallback when accent-color is not supported */
-@supports not (accent-color: #b84f2e) {
+@supports not (accent-color: #e0631a) {
   input[type="checkbox"],
   input[type="radio"] {
     border: 2px solid #767676;
